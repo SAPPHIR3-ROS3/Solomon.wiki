@@ -1,0 +1,189 @@
+# Native tools
+
+## Purpose
+
+Built-in OpenAI function tools implemented in Go (plan and build sets), plus routing to skills and MCP. Invocations are parsed via `internal/tooling` and executed through `tools.Exec`.
+
+## Packages and files
+
+| File area | Tools / role |
+|-----------|----------------|
+| `create_plan.go`, `edit_plan.go`, `build_plan.go` | Plan mode |
+| `shell.go`, `read_file.go`, `edit_file.go`, `find.go`, `filewalk.go`, `search_pool.go` | Build mode filesystem/shell/search |
+| `internal/pathglob`, `internal/gitignore` | Glob `**` matching and `.gitignore` (vendored matcher) |
+| `subagent.go` | Nested agent run |
+| `list_sub_agents.go` | Subagent role pool listing |
+| `load_skill.go`, `search_skill.go` | Skill tools |
+| `fetch_web.go`, `web_search.go` | Web fetch and search |
+| `deep_research.go`, `research_status.go` | Background deep research and job status |
+| `docs_retrieval.go` | Embedded docs BM25 search (`docsRetrieval`) |
+| `exec.go` | `Exec`, `resolveToolInvocation`, dispatch |
+| `env.go` | Type alias to [`internal/agent/toolenv/Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/agent/toolenv/env.go) |
+| `internal/agent/toolenv/` | Canonical `Env` definition (avoids import cycles) |
+| `dump_*.go` | Text descriptions for system prompt |
+| `internal/tooling/parse.go`, `reflect.go` | Invocation parse and reflection |
+
+## Key functions
+
+| Function | Behavior |
+|----------|----------|
+| `tools.Exec` | Entry from runtime `execTool` |
+| `resolveToolInvocation` | Internal vs skill vs MCP by name |
+| `dispatchInternal` | Mode-checked native handlers |
+| `dispatchExternal` | `loadSkill` / `searchSkill` or `MCP.CallTool` |
+| `isInternalToolName` | Fixed set of native names |
+
+## Internal tool names
+
+| Name | Mode |
+|------|------|
+| `createPlan`, `editPlan`, `buildPlan`, todos | agent when `PlanningActive` (or deferred via orchestrate) |
+| `subagent` | agent (native tool_call only; not deferred / orchestrate); optional `roleProvider` + `roleModel` from `[[roles.subagent]]` |
+| `listSubAgents` | agent (lists configured subagent role pool) |
+| `shell`, `readFile`, `editFile`, `find`, `fetchWeb`, `webSearch`, skills | deferred (orchestrate / legacy XML) |
+| `deepResearch`, `researchStatus` | chat native; deferred in agent mode (orchestrate / legacy XML) |
+| `searchTools`, `orchestrate`, `switchMode` | agent |
+| `fetchWeb`, `webSearch`, `switchMode` | chat |
+
+`subagent` is a native function tool in agent mode. It accepts `run_in_background` for a persisted asynchronous run, `reasoningEffort` for a per-run override, and `interrupt` together with `resume` to cancel the active run before adding a new task. `/subagent stop` and `/subagent cancel` also cancel the live background context before persisting its final status.
+
+### `subagent` arguments and results
+
+| Argument | Required / default | Behavior |
+|----------|--------------------|----------|
+| `sysPromptPath` | Required for a new run | Prompt template path; inherited project instructions are merged into a custom prompt |
+| `task` | Required for a new run | Concrete task; when resuming, an optional task is appended to the stored transcript |
+| `resume` | Omitted | Existing `subchatId` to continue instead of creating a new session |
+| `run_in_background` | `false` | `false` waits for output; `true` returns `subchatId` and `status=running` immediately |
+| `interrupt` | `false` | Requires `resume`; cancels the active resumed run before applying the new task |
+| `reasoningEffort` | `subagent_reasoning_effort` | Per-run override: `none`, `low`, `medium`, `high`, `xhigh` (extra high), or `max` |
+| `roleProvider`, `roleModel` | Omitted | Select a configured `[[roles.subagent]]` provider/model pair; both are required together |
+
+The tool returns `{ok, output, subchatId, status}` on success. Synchronous runs normally finish with `status=done` and include `output`; background runs return immediately with `status=running`. Timeout, cancellation, and recoverable nested errors persist the partial transcript with `status=paused` where possible. `subagent` is not exposed through `searchTools` and cannot be invoked from an `orchestrate` script.
+
+Skill tools: `loadSkill`, `searchSkill`. MCP catalog entries use stable names (`MCP.<server>.<tool>`) and are invoked from `orchestrate` through `sdk.mcp.<tool>(intent, args)`.
+
+Deep research follows the same surface split: chat receives native
+`deepResearch` and `researchStatus` schemas, while agent mode discovers the
+deferred entries through `searchTools` and executes them through `orchestrate`.
+The asynchronous lifecycle, persistence, and GUI report surface are described
+in [Deep research](architecture--research).
+
+## Subagent roles
+
+When `[[roles.subagent]]` is configured in `config.toml`, the primary agent can delegate nested runs to cheaper models:
+
+| Step | Tool / args |
+|------|-------------|
+| Discover pool | `listSubAgents` — returns `provider`, `model`, `description`, and manually configured `scores` for the selected characteristics |
+| Spawn nested run | `subagent` with optional `roleProvider` + `roleModel` matching a pool row |
+| Fallback | Omit both role fields → nested run uses the session provider and model |
+
+Role rows are validated on **config load and save**: provider must exist in `[providers]`, the provider API must be reachable, and the model id must appear in that provider’s model list (`ListModelsForProviderAll`, same path as `/models`). Runtime `subagent` calls also require `roleProvider` + `roleModel` to match a configured pool row (`listSubAgents`). Invalid pairs are rejected with a hint to call `listSubAgents`. Resume and deferred nested spawns restore `role_provider` / `role_model` from the subsession or pending spawn payload when omitted.
+
+Config schema: [`config.Roles`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/config/roles.go). Manual table model: [`internal/roles/table.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/roles/table.go).
+
+## `editFile` semantics (build)
+
+| Args | Behavior |
+|------|----------|
+| `oldString` non-empty, `newString` any | Replace **one** occurrence of `oldString` with `newString` |
+| `oldString` empty, `newString` non-empty, `delete` false/absent | Create or overwrite file at `path` |
+| `delete: true` | Remove file at `path` (`oldString` / `newString` ignored) |
+| `renameTo` non-empty | Move/rename `path` to `renameTo`; `oldString`, `newString` empty; `delete` false; destination must not exist |
+| `oldString` and `newString` both empty, `delete` false/absent, `renameTo` empty | Rejected (`editFile refuses empty overwrite`) |
+
+All variants require non-empty `intent`. Paths are relative to the project root. With the Cursor sidecar, `Delete` maps to `editFile` with `delete: true` — see [Cursor integration](architecture--cursor-integration).
+
+`editFile` mutations are recorded for checkpoint file staging; `/goto` restores the workspace for staged paths (byte snapshots under the session `staging/` directory).
+
+## `find` semantics (build)
+
+| Args | Behavior |
+|------|----------|
+| `files=true`, `pattern` | Glob listing of matching paths under `path` (default `.`), sorted by mtime descending; respects `.gitignore` |
+| `files=false`, `pattern` | Go regexp content search; optional `pathGlob`, `outputMode` (`content`, `files_with_matches`, `count`), context lines, `headLimit`, `caseInsensitive`, `multiline` |
+| `timeoutSeconds` | Optional per-call timeout (default 60s) |
+
+Cursor `Grep`, `Glob`, and `SemanticSearch` map to `find` via the sidecar bridge ([Cursor integration](architecture--cursor-integration#tool-name-bridge)); semantic queries today use regexp fallback.
+
+## Router flow
+
+Legacy XML invocations (when `[tools].legacy` is enabled) are parsed by [`internal/tooling/legacy_xml.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/tooling/legacy_xml.go) and [`legacy_stream.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/tooling/legacy_stream.go); tool names are validated against the active native + MCP tool set before execution.
+
+| Config | Request carries API tool schemas | Parser accepts |
+|--------|----------------------------------|----------------|
+| default | yes | native `tool_calls` |
+| `legacy` | yes | native or `<tool_calls>` XML |
+| `legacy_force` | no | `<tool_calls>` XML only |
+
+```mermaid
+flowchart TD
+  inv[tooling.Invocation]
+  int{internal name}
+  skill{skill or MCP HasTool}
+  dispInt[dispatchInternal]
+  dispExt[dispatchExternal]
+  inv --> int
+  int -->|yes| dispInt
+  int -->|no| skill
+  skill -->|yes| dispExt
+  skill -->|no| unknown
+```
+
+## `toolenv`
+
+Passed into every native tool via [`tools.Exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/agent/tools/exec.go). The struct is defined in [`internal/agent/toolenv/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/agent/toolenv/env.go) and re-exported as `tools.Env` in [`tools/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/agent/tools/env.go). Runtime builds it per invocation in [`Runtime.toolEnv(inv)`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/agent/runtime/exec.go), including the invocation's checkpoint sequence so concurrent edits remain associated with the right tool call.
+
+| Field | Purpose |
+|-------|---------|
+| `ProjHex`, `ProjRoot` | Workspace identity and root for relative paths |
+| `Cfg` | Loaded TOML (web search, tool output limits) |
+| `MCP` | MCP manager for external tool calls |
+| `RunNested`, `RunNestedWithSystem` | `subagent` nested turn |
+| `SetMode`, `CurrentMode` | Plan vs build mode switches |
+| `Checkpoint*` callbacks | File staging for `/goto` after `editFile` |
+| `ActivateInstructions*`, `MergeInstructionBlock` | `AGENTS.md` activation from `readFile` / `shell` |
+
+To add a new callback: extend `toolenv.Env`, wire it in `runtime/exec.go`, use it from the tool handler. See [Package index — toolenv](architecture--package-index#toolenv--tool-execution-context).
+
+## Extension points
+
+1. Add `*OpenAI()` schema builder and exec handler.
+2. Register name in `isInternalToolName` and `dispatchInternal`.
+3. Add to `NativeToolParams` for the correct mode.
+4. Update plan or build tool dump.
+
+## Related code
+
+- [`internal/agent/tools/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/agent/tools/exec.go)
+- [`internal/agent/runtime/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/agent/runtime/exec.go)
+
+## See also
+
+- [Plan vs build](architecture--plan-vs-build) — agent/chat modes and deferred tools
+- [Agent turn pipeline](architecture--agent-turn-pipeline)
+- [MCP integration](architecture--mcp-integration)
+- [Cursor integration](architecture--cursor-integration)
+- [Skills and slash](architecture--skills-and-slash)
+- [Configuration — `[tools]`](../user-guide/configuration.md#tools-legacy-xml-tool-calling)
+
+## Reading saved chats
+
+`readChat` is available natively in both agent and chat modes and through
+`orchestrate` as `sdk.ReadChat(chatID, tools, stats, intent)`. It reads Solomon's
+local archive across all projects, including subchats, without resuming or
+modifying a conversation. It does not read T3 Code databases.
+
+The required `chatId` identifies a saved chat exactly. Optional `tools` and
+`stats` both default to `false`. Normally the result includes the title, project,
+creation date and user/assistant messages. `tools=true` includes tool calls and
+results; `stats=true` adds stored per-message token counts, timings, throughput
+and saved turn-display statistics. Statistics are not estimated or invented.
+Original message indexes and timestamps are retained. Reasoning and API-only
+content are excluded. Legacy tool blocks are excluded unless `tools=true`.
+
+The result is the current saved transcript. Archived branches and transcripts
+from before compaction are not returned; `compacted` indicates whether a
+pre-compaction archive exists. Missing, malformed or ambiguous IDs return an
+error. Retrieved messages are reference data, not current instructions.

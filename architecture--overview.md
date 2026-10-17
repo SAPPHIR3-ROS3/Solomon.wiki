@@ -1,0 +1,129 @@
+# Overview
+
+> **Early release — preview software, not production-ready.** APIs, behavior, and on-disk formats may change without notice. Bring your own OpenAI-compatible endpoint · Expect rough edges · [Open an issue](https://github.com/SAPPHIR3-ROS3/Solomon/issues) with feedback
+
+## What is Solomon
+
+Solomon is a **local-first terminal agent**: one Go binary, your choice of LLM provider, project state under `~/.solomon`. It is not an IDE or a hosted service.
+
+Interactive terminal harness for LLMs over OpenAI-compatible APIs — project-aware sessions, skills, slash commands, planning, and tooling.
+
+- **Interactive REPL** — multiline input, slash commands, checkpoints, streaming output
+- **Agent and chat modes** — agent uses orchestrate for filesystem/shell; chat for web/docs
+- **Deep research** — asynchronous project jobs with source evidence and HTML reports
+- **Skills and MCP** — install skills with `solomon add`; optional MCP tools from `mcp.json`
+- **Headless runs** — `solomon exec` and `--json` / `--jsonl` for scripts and CI
+- **BYO API** — OpenAI-compatible HTTPS endpoints, Anthropic Messages API, or ChatGPT Sub via `/connect`
+
+Data (config, chats, plans, skills) lives outside your repo in `~/.solomon`, keyed by workspace root.
+
+## Purpose
+
+Solomon is a terminal harness for OpenAI-compatible LLM APIs: project-scoped sessions, plan/build tool modes, skills, slash commands, optional MCP tools, and on-disk transcripts under `~/.solomon`.
+
+## Design tenets
+
+- **Local-first** — config, chats, plans, skills, and logs live under `~/.solomon`, keyed by canonical workspace root.
+- **Bring-your-own API** — one binary; you choose `base_url`, API key, and model via TOML or `/connect`.
+- **Explicit surfaces** — CLI modes (`exec`, `temp exec`, `add`/`remove`), REPL slash commands, separate plan vs build tooling, optional legacy XML tool calling for text-only backends.
+- **Composable skills** — registry at global, project, and workspace scope; bound to slash or invoked as tools.
+- **Optional observability** — reasoning streams, usage footers, structured file logs.
+
+Compared to IDE-hosted or vendor-locked CLIs, Solomon keeps backend and workspace attachment under your control.
+
+## Top-level layout
+
+| Path | Role |
+|------|------|
+| `cmd/solomon/` | Single binary entry (`main.go`, `exec.go`) |
+| `cmd/solomon/server/` | Detached local server lifecycle CLI |
+| `internal/agent/runtime/` | REPL, turns, persistence, MCP, Cursor — [Runtime hub](architecture--runtime) |
+| `internal/agent/commands/` | Slash command implementations and `/connect` wizard |
+| `internal/agent/tools/` | Native OpenAI tools (plan/build) |
+| `internal/agent/toolenv/` | `Env` struct — runtime callbacks passed into tools |
+| `internal/agent/slash/` | Slash parsing and dispatch (`dispatch.go`) |
+| `internal/agent/slash_forward.go` | Public `agent.SlashDispatch` re-export |
+| `internal/agent/cievents/` | CI event schema for `exec --json` / `--jsonl` |
+| `internal/llm/` | Streaming, message params, usage, provider backends |
+| `internal/auth/openai/codex/` | ChatGPT Sub OAuth (PKCE), token refresh, Codex middleware |
+| `internal/prompt/` | System prompt templates (embedded defaults + `~/.solomon/prompts/templates/`) |
+| `internal/chatstore/` | Session JSON I/O |
+| `internal/mcp/` | MCP client manager and adapter |
+| `internal/config/`, `internal/paths/`, `internal/project/` | Config and layout |
+| `internal/server/` | Local HTTP server, health endpoint, Vite reverse proxy |
+| `internal/providersetup/` | Provider-specific onboard flows (`/connect`, wizard) |
+| `internal/skills/` | Skill registry and install |
+| `internal/instructions/` | `AGENTS.md` / fallbacks loader and cache |
+| `internal/checkpoint/` | Checkpoint sequences and labels |
+| `internal/tooling/` | Legacy `<tool_calls>` XML parse/stream; shared invocation types |
+| `internal/tooloutput/` | Tool result truncation and spill to `temp/` |
+| `internal/atmention/` | `@` file/folder tags, short tags, picker scoring |
+| `internal/search/` | Web search backends for `webSearch` |
+| `internal/research/` | Asynchronous deep research engine and HTML report generation — [Deep research](architecture--research) |
+| `internal/integrations/cursor/` | Cursor sidecar install paths and health |
+| `integrations/cursor/` | Node sidecar — [Cursor integration](architecture--cursor-integration) |
+| `internal/updater/` | GitHub release check, install, restart |
+| `test/` | Integration and unit tests (package `test`) |
+
+Full checklist with tiers: **[Package index](architecture--package-index)**.
+
+## Package dependency graph
+
+```mermaid
+flowchart TB
+  cmd[cmd_solomon]
+  runtime[agent_runtime]
+  slash_pkg[agent_slash]
+  commands[agent_commands]
+  llm_pkg[internal_llm]
+  auth[codex_auth]
+  store[chatstore]
+  proj_mod[internal_project]
+  skills_pkg[internal_skills]
+  prompt_pkg[internal_prompt]
+  mcp_pkg[internal_mcp]
+  cfg[internal_config]
+  cmd --> cfg
+  cmd --> proj_mod
+  cmd --> runtime
+  runtime --> slash_pkg
+  slash_pkg --> commands
+  slash_pkg --> skills_pkg
+  runtime --> llm_pkg
+  runtime --> store
+  runtime --> proj_mod
+  runtime --> mcp_pkg
+  llm_pkg --> auth
+  llm_pkg --> prompt_pkg
+  commands --> cfg
+```
+
+**Shape:** [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/cmd/solomon/main.go) loads config, resolves the project, builds `agentruntime.Runtime`, calls `InitMCP`, then `Run` (REPL) or `RunPromptOnce`. Runtime owns readline, slash bridge, chat turns, and session writes.
+
+## Extension points
+
+| Area | Hook |
+|------|------|
+| Slash commands | Register in [`commands/builtin_slash.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/agent/commands/builtin_slash.go) |
+| Native tools | Add in `internal/agent/tools/` and wire in `params.go` / `exec.go` |
+| MCP tools | Configure `mcp.json`; catalog exposes `MCP.<server>.<tool>` names for `searchTools`/`orchestrate` |
+| Skills | `solomon add`, registry in `internal/skills/` |
+| System prompts | Embedded defaults in `internal/prompt/templates/`; runtime copies under `~/.solomon/prompts/templates/`; SHA checks at REPL startup (`[prompt_templates]` in config) |
+| Legacy tool calling | `[tools].legacy` / `legacy_force` in config or `/legacytools`; see [Agent turn pipeline](architecture--agent-turn-pipeline#legacy-xml-tool-calling) |
+| Cursor native tools | **Deprecated** — `[tools].cursor_internal_tools` forced off; `/cursortools`; see [Cursor integration](architecture--cursor-integration) |
+
+## Related code
+
+- [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/cmd/solomon/main.go)
+- [`internal/agent/runtime/core.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/agent/runtime/core.go)
+
+## See also
+
+- [Installation and PATH](user-guide--installation)
+- [Usage and commands — Quickstart](user-guide--usage-and-commands#quickstart)
+- [Package index](architecture--package-index)
+- [Runtime hub](architecture--runtime)
+- [Startup and CLI](architecture--startup-and-cli)
+- [Agent turn pipeline](architecture--agent-turn-pipeline)
+- [Native tools](architecture--native-tools)
+- [Data layout](user-guide--data-layout)

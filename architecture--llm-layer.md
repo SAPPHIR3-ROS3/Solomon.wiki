@@ -1,0 +1,168 @@
+# LLM layer
+
+## Purpose
+
+Translate `chatstore` messages into provider API requests, stream assistant output to the terminal, collect usage, handle reasoning streams, and enforce stream integrity where applicable.
+
+## Provider backends
+
+| Protocol | Implementation | API surface |
+|----------|----------------|-------------|
+| `openai` (default) | `OpenAIBackend` | OpenAI Chat Completions (`openai-go`) |
+| `anthropic` | `AnthropicBackend` | Anthropic Messages API (`anthropic-sdk-go`) |
+
+Runtime holds `CompletionBackend` (`NewCompletionBackend` in [`internal/llm/factory.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/llm/factory.go)). OpenAI-compatible and ChatGPT Sub providers use `openai`; Anthropic Compatible API providers use `anthropic`.
+
+## Model discovery
+
+Model selection uses live provider catalogs. OpenAI-compatible providers use the standard models endpoint; Anthropic providers use the Anthropic models endpoint; ChatGPT Sub uses the Codex subscription models endpoint; Claude Sub uses its authenticated Anthropic endpoint; Cursor Sub queries the Cursor subscription catalog; and Cursor API uses the sidecar catalog. The `/models` command caches the catalogs during startup, refreshes a provider when it is selected, and keeps successful provider results available when another provider cannot be reached.
+
+Provider-specific filtering and ordering are applied before the ids reach the picker. Role validation uses the same provider listing path, so configured `[[roles.subagent]]` models must still be present in the provider’s current catalog.
+
+## ChatGPT Sub (Codex OAuth)
+
+Subscription providers use the OpenAI backend with Codex-oriented middleware instead of a static API key.
+
+| Area | Path | Role |
+|------|------|------|
+| OAuth / PKCE | `internal/auth/openai/codex/oauth.go`, `pkce.go` | Browser login, token exchange, refresh |
+| JWT / account | `internal/auth/openai/codex/jwt.go` | Parse account id from id_token |
+| HTTP middleware | `internal/auth/openai/codex/chatgpt_middleware.go` | Attach bearer token, Codex headers |
+| SSE transform | `internal/auth/openai/codex/chat/sse_*.go` | Stream shaping for subscription endpoint |
+| Setup UX | `internal/providersetup/`, `commands/connect/` | `/connect` wizard and provider blocks in TOML |
+
+Tokens are stored in `config.toml` today (secure vault is planned — see [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/TODO.md)). Tests: [`test/provider_auth_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/test/provider_auth_test.go), [`test/codex_upstream_error_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/test/codex_upstream_error_test.go).
+
+## Claude Sub and the Anthropic SDK
+
+Both Anthropic API keys and Claude Sub use the official Go SDK (`github.com/anthropics/anthropic-sdk-go`, pinned in `go.mod`) for messages, SSE decoding and model discovery. [`internal/auth/anthropic/claude/client.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/auth/anthropic/claude/client.go) configures explicit credentials, API bases and HTTP error conversion. SDK environment credential defaults and SDK retries are disabled; Solomon supplies the credentials and owns retries. API key requests send `x-api-key`; subscription requests send Bearer auth and Claude Code compatibility headers. The existing OAuth system-prefix/billing shaping remains in the Anthropic mapper, and tool casing is mapped reversibly in requests, history and responses.
+
+The login in [`internal/auth/anthropic/claude/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/auth/anthropic/claude) is independent of the SDK. It opens the browser, uses authorization-code PKCE with an independent state, and receives the browser redirect on a loopback listener. Port 53692 is preferred; an available port is used if it is occupied. Each attempt closes its own listener after completion or cancellation. The browser reports success only after token exchange succeeds. An unavailable browser launcher leaves a URL to open manually.
+
+Claude Sub tokens are resolved before each inference/catalog request, including in a long-lived backend. Refresh holds the shared config lock across rereading, rotating and saving the token, adopting credentials another process already renewed. Writes preserve the latest config rather than an old runtime snapshot. A rotation whose config write fails is retained in process memory for a persistence retry; restarting after such a failure may require `/connect` again. Credentials remain in the existing private `config.toml`; Solomon does not borrow or modify Claude Code's credential store.
+
+Thinking and redacted-thinking blocks are stored as opaque provider JSON in `Message.AnthropicThinking`, separately from display text. Signatures and original thinking text survive persistence and are replayed before tool calls. Stream errors, malformed events and missing `message_stop` abort the turn; legacy XML early-stop remains intentional. Cache usage from `message_start` is retained when later deltas omit those fields.
+
+Deterministic tests cover browser redirects, PKCE/state validation, token exchange failures, cancellation, port conflicts, refresh coordination and failed persistence, signed-thinking tool continuation, credential isolation, retry headers and stream failures. A real subscription has **not** been used to validate this implementation. Once available, run the opt-in browser/catalog/inference smoke test:
+
+```sh
+SOLOMON_CLAUDE_LOGIN_LIVE=1 go test ./test -run '^TestClaudeBrowserLoginLive$' -v -timeout 12m
+```
+
+This explicitly opens a browser and makes one short model request, without overwriting saved credentials. The OAuth client ID and request compatibility behavior follow the implementations inspected in [Pi](https://github.com/earendil-works/pi/blob/main/packages/ai/src/auth/oauth/anthropic.ts) and [Hermes](https://github.com/NousResearch/hermes-agent/blob/main/agent/anthropic_credentials.py); server acceptance still needs that account-backed verification.
+
+## Cursor Sub direct Agent connection
+
+Cursor Sub uses a dedicated backend and talks to the subscription Agent service directly. It does not start or inspect Cursor CLI, Cursor desktop, or the Cursor API sidecar. Browser sign-in and token refresh live under `internal/auth/cursor/`; model listing and the streaming Agent transport use the same account session.
+
+The backend maps Solomon turns, model parameters, images, tool schemas, prior assistant tool calls, and tool results into Cursor Agent requests. Agent events are mapped back to streamed content and reasoning, native tool calls, and usage. Solomon's regular turn loop executes each returned tool and submits its result in the next request. Requests containing tools are not automatically replayed after transport failure, avoiding duplicate side effects.
+
+The transport resolves the Agent service URL through Cursor's server configuration endpoint and uses Connect over HTTP/2. The subscription API key is exchanged for a short-lived session token; refreshed credentials are persisted by the provider auth layer. A missing/expired login can be repaired with `/connect` → Cursor Sub.
+
+| Area | Implementation |
+|------|----------------|
+| Browser login, refresh, model catalog, API key exchange | [`internal/auth/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/auth/cursor) |
+| Agent Connect transport and compact wire decoder | [`agent.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/auth/cursor/agent.go), [`agent_wire.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/auth/cursor/agent_wire.go) |
+| Solomon completion adapter | [`cursor_sub.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/llm/cursor_sub.go), [`factory.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/llm/factory.go) |
+| Provider setup and token persistence | [`run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/providersetup/run.go), [`provider_auth.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/config/provider_auth.go) |
+
+The Agent endpoint uses Protocol Buffers, but Solomon handles only the request and event fields its integration needs. A previous generated Go binding contained Cursor's much broader service schema and expanded into roughly 62,000 lines in one file. The current decoder reads the needed wire fields directly, skips unknown fields, and retains only the upstream license and notice; this keeps the endpoint integration small while allowing unrelated protocol additions to pass through.
+
+Some Cursor models persist their final assistant message as a KV blob without sending text deltas. When a turn ends without streamed content, Solomon extracts text parts from the latest persisted assistant message and excludes reasoning parts.
+
+Deterministic request, stream, tool, image, and auth tests run with `go test ./...`. Optional account-backed tests are gated by `SOLOMON_CURSOR_DIRECT_LIVE=1`; they require a configured Cursor Sub account. Grok text, tool continuation, image input, and Composer tool continuation have live coverage in [`test/cursor_agent_direct_live_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/test/cursor_agent_direct_live_test.go), [`test/cursor_agent_tool_live_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/test/cursor_agent_tool_live_test.go), and [`test/cursor_agent_image_live_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/test/cursor_agent_image_live_test.go).
+
+## Packages and files
+
+| Package / file | Responsibility |
+|----------------|----------------|
+| `internal/llm/types_alias.go` | Re-exports `CompletionBackend`, `TurnRequest`, `ToolDef` from `apitype` |
+| `internal/llm/apitype/backend.go` | Shared LLM protocol types and `CompletionBackend` interface |
+| `internal/llm/openai_backend.go` | OpenAI adapter |
+| `internal/llm/anthropic/` | Anthropic SDK adapter, mapper, stream and usage |
+| `internal/auth/anthropic/claude/client.go` | Shared Anthropic SDK credentials, URL and error configuration |
+| `internal/llm/stream/completion.go` | OpenAI completion streaming (`StreamText`, `StreamAssistantTurn`) |
+| `internal/llm/stream/helpers.go` | Stream I/O helpers and chunk JSON parsers |
+| `internal/llm/stream_api.go` | `llm` package facade over `stream` |
+| `internal/llm/params.go` | `MessageParams`, images `[img-N]`, token display |
+| `internal/llm/reasoning.go` | `MessagesForAPI` (reasoning only on last assistant) |
+| `internal/llm/httpresilience.go` | Error classification, backoff, circuit breaker, HTTP client |
+| `internal/llm/resilient_backend.go` | `ResilientBackend` decorator (retry full turn) |
+| `internal/modelsapi/` | Provider model-list HTTP helpers and Anthropic model ordering |
+
+Runtime wraps every `CompletionBackend` from `NewCompletionBackend` in `ResilientBackend`. OpenAI and Anthropic SDK retries are disabled (`WithMaxRetries(0)`); Solomon handles retries at turn level.
+
+## API resilience
+
+- **Retry:** Configurable attempts (default 3) for retryable HTTP codes (429, 5xx, 408) and transient network errors. Full stream turn is retried; the REPL prints an explicit line via `StreamOpts.OnRetry` before each wait.
+- **Backoff:** Exponential delay from `base_delay_ms` to `max_delay_ms`, optional jitter, honors `Retry-After` when present.
+- **Circuit breaker:** After all retries fail for a request, the provider host (`base_url` host) is opened for `circuit_open_sec` (default 60s). The next turn still probes the API (half-open); a successful turn clears the open state immediately. Failed probes while open keep the circuit tripped until expiry or success.
+- **Timeouts:** `connect_timeout_sec` on dial and response headers; `read_timeout_sec` optional for non-stream calls (`CompleteText`, `ListModels`). Streams keep body read unlimited.
+- **Not retried:** `ErrStreamAccumulatorRejected`, 401/403/404/422, and other permanent errors.
+
+Tests: [`test/api_resilience_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/test/api_resilience_test.go), [`test/resilient_backend_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/test/resilient_backend_test.go), [`test/api_resilience_anthropic_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/test/api_resilience_anthropic_test.go), [`test/api_resilience_openai_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/test/api_resilience_openai_test.go).
+
+## Key functions
+
+| Function | Behavior |
+|----------|----------|
+| `CompletionBackend.StreamTurn` | Stream assistant turn (content, tools, usage) |
+| `MessageParams` | Map session messages to OpenAI chat params |
+| `buildAnthropicMessages` | Map session messages to Anthropic message blocks |
+| `MessagesForAPI` | Strip `ReasoningText` from all but the last assistant message |
+| `AggregateConsecutiveTurnUsage` | Footer stats across tool sub-turns |
+| `ErrStreamAccumulatorRejected` | OpenAI stream chunk rejected — turn aborted |
+
+## Reasoning and thinking
+
+- **Display:** `ReasoningText` in session; `show_thinking` / `reasoning_effort` (OpenAI path).
+- **API history:** only the **last** assistant message retains display `ReasoningText` (`MessagesForAPI`). Anthropic signed provider blocks are stored separately and replayed unchanged across tool continuations.
+- **Anthropic extended thinking:** Claude Sub enables adaptive thinking for recognized model families and honors the reasoning override. Signed thinking and redacted blocks are persisted separately from display text; ordinary API-key thinking configuration remains a separate follow-up.
+- **Compaction:** `/summarize` transcript and retained tail omit reasoning text.
+
+## Usage stats
+
+`UsageStats` is provider-agnostic. Anthropic maps `input_tokens`, `output_tokens`, `cache_read_input_tokens`, and `cache_creation_input_tokens` (creation stored but not shown in the REPL footer v1).
+
+## Images
+
+User messages may contain `[img-N]` placeholders. OpenAI uses `image_url` data URIs; Anthropic uses `image` blocks with base64 `source` (PNG/JPEG/GIF).
+
+## Stream integrity (OpenAI)
+
+`ChatCompletionAccumulator.AddChunk` must accept every chunk in a single completion stream. On rejection, Solomon aborts the turn without persisting partial results.
+
+Tests: [`test/stream_integrity_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/test/stream_integrity_test.go).
+
+## Legacy XML streaming
+
+When `[tools].legacy` is enabled, runtime wraps the terminal `contentOut` writer with [`LegacyStreamWriter`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/24dbd5e3ea3dad050990c907fa9ad89524e21a2c/internal/tooling/legacy_stream.go). The writer passes through normal prose, buffers `<tool_calls>…</tool_calls>`, renders tool lines like native calls, and returns `ErrLegacyToolBlockComplete` at the closing tag so the stream loop stops before trailing text. OpenAI and Anthropic backends treat that error as a successful early stop; Anthropic ignores native `tool_use` blocks that arrive after a legacy stop.
+
+Malformed blocks and unknown tool names surface as stream errors with model retry (see [Agent turn pipeline — Legacy XML](architecture--agent-turn-pipeline#legacy-xml-tool-calling)).
+
+## Flow
+
+```mermaid
+sequenceDiagram
+  participant RT as Runtime
+  participant RB as ResilientBackend
+  participant BE as OpenAI_or_Anthropic
+  participant API as Provider_API
+
+  RT->>RB: StreamTurn TurnRequest
+  RB->>BE: StreamTurn
+  BE->>API: stream request
+  loop chunks
+    API-->>BE: delta
+    BE-->>RT: print reasoning/content
+  end
+  BE-->>RB: AssistantTurnResult
+  RB-->>RT: AssistantTurnResult
+```
+
+## See also
+
+- [Agent turn pipeline](architecture--agent-turn-pipeline)
+- [Sessions and storage](architecture--sessions-and-storage)
+- [Configuration](user-guide--configuration)
+- [Supporting packages — ChatGPT Sub auth](architecture--supporting-packages#chatgpt-sub-auth)
