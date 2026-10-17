@@ -64,7 +64,9 @@ Closing the desktop window closes this gateway, while daemon-owned work continue
 | Command | Behavior |
 |---|---|
 | `solomon server start` | Start the detached server in normal mode. |
-| `solomon server start dev <gui-directory>` | Start development mode with the specified GUI project. The directory must contain `package.json` and `src/`. |
+| `solomon server start dev <gui-directory>` | Start or switch to development mode. Reuse existing GUI sources, or initialize a base inside an empty/new chosen folder. |
+| `solomon server customize [gui-directory]` | Prepare GUI sources and dependencies, then switch the running daemon to hot reload without interrupting chats or terminals. Omit the directory to export sources from the installed binary. |
+| `solomon server start normal` | Start with the bundled frontend, or restore it on the running daemon without a restart. |
 | `solomon server status` | Print the PID, local and network URLs, mode, version, Vite status, development GUI source directory when in dev/HMR mode, and start time. |
 | `solomon server stop` | POST `/_solomon/stop`, wait for shutdown, then remove runtime state. If health fails or the process does not exit in time, the CLI force-stops the recorded server and Vite process groups and clears stale `state.json`. |
 | `solomon server restart` | Preserve the prior mode and development directory, then restart. |
@@ -98,6 +100,36 @@ or development frontend is available.
 
 ## Development frontend
 
+When asked to personalize Solomon's interface in chat, the agent uses the native
+`customizeUI` tool with `action=dev`. It exports the installed version's frontend,
+shared welcome logo and documentation under `SOLOMON_HOME/customization`, installs
+dependencies with `npm ci --include=dev` (or `npm install --include=dev` when no
+lockfile exists), and starts Vite before replacing the frontend handler. Node.js
+and npm must be installed; a preparation failure leaves the working interface
+and saved startup preferences intact. Existing customization files are reused
+without overwriting them. The tool returns the source directory for subsequent
+file edits and HMR.
+
+`GET /__solomon/development` reports the live frontend. `POST` accepts
+`{"mode":"dev","directory":"optional GUI path"}` or `{"mode":"normal"}`.
+Advanced settings provide a folder browser and a **Use folder** action. An empty
+or new selected folder receives a complete base from the installed interface,
+with `gui/`, shared logo inputs and documentation inside that folder. Existing
+GUI projects are reused; unrelated nonempty folders are rejected without writes.
+`POST {"mode":"prepare","directory":"chosen folder"}` prepares this base and
+returns its GUI directory without changing the active frontend. Enabling the
+dev switch prepares dependencies and activates that directory immediately.
+Transitions are serialized and preserve the daemon PID, URL, active chat runs,
+and PTYs. The client lifecycle watcher reloads the frontend when the active GUI
+changes; chats reconnect to the existing run. Successful transitions save the
+mode and source directory for future startups. `customizeUI(action=normal)`
+restores the bundled frontend and retains the editable source files. Agents
+must not stop or restart their own daemon to personalize its frontend.
+
+Explicit `server start dev <directory>` and `server start normal` also switch
+the frontend of an already-running daemon. Plain `server start` keeps reusing
+the active daemon.
+
 In `dev` mode the server uses the configured Solomon port, then starts the local Vite entrypoint through Node in the supplied GUI directory. If the local dependency is unavailable, it falls back to `npm run dev -- --host 127.0.0.1 --port <free-port>` while dependencies are being prepared. The Vite process stays private on its own random loopback port; the Solomon server reverse-proxies it at the stable URL advertised in runtime state, including WebSocket traffic required by hot reload. The Vite process-group leader PID is persisted so a later lifecycle command can reclaim the complete frontend tree after an interrupted or forced shutdown.
 
 The desktop development launcher reads the running server state, verifies its health endpoint, and passes its current local URL to Wails. Both a browser and the desktop WebView therefore consume the same GUI project, the same Vite process and the same daemon APIs even if the server port changes. When the server exits it terminates the complete Vite process group, avoiding an orphaned frontend process.
@@ -117,14 +149,14 @@ sessions; the client then starts a fresh session instead of retrying a dead id.
 
 ## Code map and tests
 
-- [`cmd/solomon/server/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/cmd/solomon/server) owns command parsing, detaching, logs, and lifecycle requests (including stale-state reclaim on `stop`).
-- [`internal/server/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/internal/server/service.go) owns listening, state, health, Vite startup, proxying, and shutdown.
-- [`internal/server/chat_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/internal/server/chat_api.go) owns daemon chat runs, SSE replay and persisted snapshots.
-- [`internal/server/project_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/internal/server/project_api.go), [`customization_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/internal/server/customization_api.go) and [`model_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/internal/server/model_api.go) own the non-chat GUI surfaces.
-- [`internal/server/terminal.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/internal/server/terminal.go) and [`terminal_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/internal/server/terminal_api.go) own PTY sessions, output replay, resize and WebSocket attachment.
-- [`internal/server/process_windows.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/internal/server/process_windows.go) / [`process_unix.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/internal/server/process_unix.go) own child-process teardown and server/Vite force-stop cleanup.
-- [`scripts/desktop_dev.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/scripts/desktop_dev.go) reads the server state and starts Wails with its current local server URL.
-- [`test/server_runtime_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee2ee1432072bb68d8d2f6a5d20be164d979f31/test/server_runtime_test.go) starts real local server processes with a fake Vite command to verify health, proxying, stop, and child cleanup.
+- [`cmd/solomon/server/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/cmd/solomon/server) owns command parsing, detaching, logs, and lifecycle requests (including stale-state reclaim on `stop`).
+- [`internal/server/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/internal/server/service.go) owns listening, state, health, Vite startup, proxying, and shutdown.
+- [`internal/server/chat_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/internal/server/chat_api.go) owns daemon chat runs, SSE replay and persisted snapshots.
+- [`internal/server/project_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/internal/server/project_api.go), [`customization_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/internal/server/customization_api.go) and [`model_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/internal/server/model_api.go) own the non-chat GUI surfaces.
+- [`internal/server/terminal.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/internal/server/terminal.go) and [`terminal_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/internal/server/terminal_api.go) own PTY sessions, output replay, resize and WebSocket attachment.
+- [`internal/server/process_windows.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/internal/server/process_windows.go) / [`process_unix.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/internal/server/process_unix.go) own child-process teardown and server/Vite force-stop cleanup.
+- [`scripts/desktop_dev.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/scripts/desktop_dev.go) reads the server state and starts Wails with its current local server URL.
+- [`test/server_runtime_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e4bbcd1546c8579bf4e5162b40ceae93c2ed948d/test/server_runtime_test.go) starts real local server processes with a fake Vite command to verify health, proxying, stop, and child cleanup.
 
 ## See also
 
