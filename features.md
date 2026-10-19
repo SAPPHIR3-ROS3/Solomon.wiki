@@ -2,7 +2,7 @@
 
 Solomon features listed by **fame**: how often the same capability appears across terminal coding agents (Claude Code, OpenAI Codex, OpenCode, OpenClaw, Pi, Hermes-style agents, Cursor CLI, and similar). Higher rank means more agents ship something comparable. Ties break **alphabetically** by title.
 
-Each entry is a short title plus a brief description. Items marked **(in the future)** are tracked in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/TODO.md) but not fully delivered yet. Implemented behavior links to the wiki where it exists. Code map: [Package index](architecture--package-index) · change recipes: [Cookbook](development--cookbook).
+Each entry is a short title plus a brief description. Items marked **(in the future)** are tracked in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/TODO.md) but not fully delivered yet. Implemented behavior links to the wiki where it exists. Code map: [Package index](architecture--package-index) · change recipes: [Cookbook](development--cookbook).
 
 Capabilities that are rare or combined in ways other terminal agents do not match are listed separately under [Solomon-only and distinctive features](#solomon-only-and-distinctive-features).
 
@@ -62,7 +62,7 @@ The `docsRetrieval` build tool and `/docs <query>` slash command search the embe
 
 ### Headless one-shot execution
 
-Run `solomon exec <prompt>` or `solomon temp exec <prompt>` without entering the REPL, with shell-style tokenization for the prompt. Claude Code (`-p`), Codex (`exec`), and OpenCode support non-interactive runs for scripts and automation. Entry: [`cmd/solomon/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/cmd/solomon/exec.go), [Startup and CLI](architecture--startup-and-cli).
+Run `solomon exec <prompt>` or `solomon temp exec <prompt>` without entering the REPL, with shell-style tokenization for the prompt. Claude Code (`-p`), Codex (`exec`), and OpenCode support non-interactive runs for scripts and automation. Entry: [`cmd/solomon/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/cmd/solomon/exec.go), [Startup and CLI](architecture--startup-and-cli).
 
 ### Local server (`solomon server`) **(implemented)**
 
@@ -122,11 +122,11 @@ Install skills with `/add` (skills.sh URL, `npx skills add …`, or local `SKILL
 
 ### Machine-readable CI output
 
-`solomon exec --json` emits one JSON report; `--jsonl` streams events for pipelines, with documented exit codes and `--fail-on-tool-error`. Event schema: [`internal/agent/cievents/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/e428be80b902e33cea48cddf41546def52c6ab3e/internal/agent/cievents). Codex `exec` and similar flags support automation without a TTY. Example workflow: [ci-github-actions.example.yml](development/ci-github-actions.example.yml).
+`solomon exec --json` emits one JSON report; `--jsonl` streams events for pipelines, with documented exit codes and `--fail-on-tool-error`. Event schema: [`internal/agent/cievents/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/8255863004d3ee7b02841b592356e61e5f2be8ec/internal/agent/cievents). Codex `exec` and similar flags support automation without a TTY. Example workflow: [ci-github-actions.example.yml](development/ci-github-actions.example.yml).
 
 ### Reasoning and thinking display
 
-`/reasoning` sets main-chat effort (`none|low|med|medium|high|xhigh|max`; `xhigh` is shown as **Extra high**); `/thinking` toggles streamed reasoning preview (dim) and tool echo styling. Nested runs use `subagent_reasoning_effort` by default and can override it per tool call with `reasoningEffort`. Extended thinking blocks on Anthropic are **(in the future)** in [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/TODO.md). Codex and Claude Code expose comparable effort controls.
+`/reasoning` sets main-chat effort (`none|low|med|medium|high|xhigh|max`; `xhigh` is shown as **Extra high**); `/thinking` toggles streamed reasoning preview (dim) and tool echo styling. Nested runs use `subagent_reasoning_effort` by default and can override it per tool call with `reasoningEffort`. Extended thinking blocks on Anthropic are **(in the future)** in [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/TODO.md). Codex and Claude Code expose comparable effort controls.
 
 ### Clipboard images in the REPL
 
@@ -178,7 +178,7 @@ Optional `[api_resilience]` configures retries, backoff, jitter, timeouts, and c
 
 ### Stream integrity (fail-closed SSE)
 
-If the SSE accumulator detects inconsistent completion chunks (e.g. mismatched `id`), the turn aborts without persisting partial assistant content. Reduces forgery/jailbreak surfaces on streamed completions. Implementation: [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/internal/llm/stream/completion.go), tests in [`test/stream_integrity_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/test/stream_integrity_test.go).
+If the SSE accumulator detects inconsistent completion chunks (e.g. mismatched `id`), the turn aborts without persisting partial assistant content. Reduces forgery/jailbreak surfaces on streamed completions. Implementation: [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/internal/llm/stream/completion.go), tests in [`test/stream_integrity_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/test/stream_integrity_test.go).
 
 ### Tool output limits
 
@@ -246,7 +246,7 @@ Numbered **custom rules** (`/add rule`, `/add projectrule`, `/rules`, renumber o
 
 ## Planned features (in the future)
 
-The following are listed in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/TODO.md) only. They are ordered by the same fame heuristic where applicable; all titles include **(in the future)**.
+The following are listed in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/TODO.md) only. They are ordered by the same fame heuristic where applicable; all titles include **(in the future)**.
 
 ### Autosuggest from session history **(in the future)**
 
@@ -311,4 +311,4 @@ Persist `ThinkingBlocks` and enable API `thinking` budgets once the Anthropic ba
 - [Package index](architecture--package-index)
 - [Usage and commands](user-guide--usage-and-commands)
 - [Overview](architecture--overview)
-- [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/TODO.md) — backlog and priorities
+- [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/TODO.md) — backlog and priorities

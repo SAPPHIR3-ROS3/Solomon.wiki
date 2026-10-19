@@ -11,7 +11,7 @@ CGO_ENABLED=1 go test ./... -count=1 -race  # Linux CI parity
 go build ./cmd/solomon
 ```
 
-Same checks as [.github/workflows/release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/.github/workflows/release.yml), including `make check-docs`. The Linux matrix job enables CGO and the race detector; macOS and Windows run the non-race suite:
+Same checks as [.github/workflows/release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/.github/workflows/release.yml), including `make check-docs`. The Linux matrix job enables CGO and the race detector; macOS and Windows run the non-race suite:
 
 ```bash
 CGO_ENABLED=1 go test ./... -count=1 -race
@@ -26,7 +26,7 @@ Strategy, helpers, and when to mock: **[Testing](development--testing)**. Featur
 
 ## Tests (quick reference)
 
-All tests live in [`test/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/e428be80b902e33cea48cddf41546def52c6ab3e/test), package `test`. Full guide: [Testing](development--testing).
+All tests live in [`test/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/8255863004d3ee7b02841b592356e61e5f2be8ec/test), package `test`. Full guide: [Testing](development--testing).
 
 ```bash
 go test ./... -count=1
@@ -60,7 +60,7 @@ Prefer regression tests in `test/` when fixing REPL, turn pipeline, or tool beha
 make build
 ```
 
-Produces `solomon` (Unix/macOS) or `solomon.exe` (Windows). `CGO_ENABLED=0` per [Makefile](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/Makefile).
+Produces `solomon` (Unix/macOS) or `solomon.exe` (Windows). `CGO_ENABLED=0` per [Makefile](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/Makefile).
 Builds from a non-tagged or dirty checkout carry a `<base>-dev-<commit>` version
 and are compared against the latest release commit before startup auto-update.
 Replacement requires two checks: the release must be proven to descend from the
@@ -115,9 +115,9 @@ their existing terminal. CI runs the runtime handoff tests on all three platform
 ## Application icon
 
 The shared icon is generated from the terminal and GUI Braille art in
-[`internal/logo/logo.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/internal/logo/logo.txt) and its color map in
-[`internal/logo/colors.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/internal/logo/colors.txt). The Go renderer is
-[`internal/logo/icon.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/internal/logo/icon.go). After editing either
+[`internal/logo/logo.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/internal/logo/logo.txt) and its color map in
+[`internal/logo/colors.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/internal/logo/colors.txt). The Go renderer is
+[`internal/logo/icon.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/internal/logo/icon.go). After editing either
 source file, run:
 
 ```bash
@@ -148,7 +148,7 @@ When the calendar year advances, create a new major module path (e.g. `.../Solom
 
 ### CI and calendar tags
 
-Push and pull requests run vet, test, and build ([release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/.github/workflows/release.yml)).
+Push and pull requests run vet, test, and build ([release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/.github/workflows/release.yml)).
 
 **Actions → Release → Run workflow** creates tag `vYYYY.MDD.N`, GitHub release assets, and a GitHub release.
 
