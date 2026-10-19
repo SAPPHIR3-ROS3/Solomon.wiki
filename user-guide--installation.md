@@ -4,7 +4,7 @@ How to install Solomon and ensure `solomon` is on your shell `PATH`.
 
 ## Requirements
 
-- [Go](https://go.dev/) **1.25.0+** ([`go.mod`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/d57ff52ab7f4254428301fc1f6c6740da4eea88f/go.mod))
+- [Go](https://go.dev/) **1.25.0+** ([`go.mod`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e428be80b902e33cea48cddf41546def52c6ab3e/go.mod))
 - Node.js **20+** and npm for the native CloakBrowser fallback (the standard installer ensures them)
 - Network access for `go install` or the install script
 - Desktop runtime: WebView2 on Windows; GTK3 and WebKit2GTK 4.1 on Linux.
@@ -62,6 +62,13 @@ to three times. This changes only the installed wrapper's download timeout;
 its integrity checks and extraction remain in place. If installation still
 fails, check the connection and rerun the same install command. Already prepared
 dependencies are reused.
+
+Installers print the current installation stage. On failure, they report the
+stage, operation, command/location, original error or exit code, and suggested
+next checks. External tools keep their original output visible: for example,
+a download timeout, an HTTP error, a checksum mismatch and a permission error
+are reported separately. Keep the output immediately before the final
+`[install] FAILED` message when reporting an installation problem.
 
 Reload the terminal, then run `solomon version`.
 
