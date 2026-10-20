@@ -119,15 +119,17 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 | Path | Role | Article |
 |------|------|---------|
+| `internal/integrations/claude/` | Official Claude SDK sidecar process and CLI login | [LLM layer](architecture--llm-layer) |
 | `internal/integrations/cursor/` | Sidecar install paths, process manager, embed | [Cursor integration](architecture--cursor-integration) |
 | `internal/integrations/cursor/agent/` | Cursor Agent SDK runtime wrapper (Go) | [Cursor integration](architecture--cursor-integration) |
 | `internal/updater/` | GitHub release check, install, restart | [Supporting packages](architecture--supporting-packages) |
+| `integrations/claude/` | Node.js sidecar for the official Claude Agent SDK (not Go) | [LLM layer](architecture--llm-layer) |
 | `integrations/cursor/` | Node.js OpenAI-compatible proxy (not Go) | [Cursor integration](architecture--cursor-integration) |
 | `test/` | Integration and unit tests (package `test`) | [Testing](development--testing) |
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8255863004d3ee7b02841b592356e61e5f2be8ec/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -180,6 +182,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/docs/` | Feature |
 | `internal/gitignore/` | Feature |
 | `internal/instructions/` | Feature |
+| `internal/integrations/claude/` | Integration |
 | `internal/integrations/cursor/` | Integration |
 | `internal/integrations/cursor/agent/` | Integration |
 | `internal/llm/` | Core |
@@ -228,6 +231,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/tooloutput/` | Feature |
 | `internal/tooloutput/process/` | Feature |
 | `internal/updater/` | Integration |
+| `integrations/claude/` | Integration |
 | `integrations/cursor/` | Integration |
 | `test/` | Integration |
 
