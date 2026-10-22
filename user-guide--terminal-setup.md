@@ -62,7 +62,7 @@ printed banner when the terminal window is resized.
 
 ## Colors
 
-Styling is handled by [`internal/termcolor`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/internal/termcolor) on top of [lipgloss](https://github.com/charmbracelet/lipgloss) and [termenv](https://github.com/muesli/termenv). The palette is fixed for **dark** backgrounds; there is no light-theme mode.
+Styling is handled by [`internal/termcolor`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/ab9158165c3976e5b7430eff5faeac9511e9fdf1/internal/termcolor) on top of [lipgloss](https://github.com/charmbracelet/lipgloss) and [termenv](https://github.com/muesli/termenv). The palette is fixed for **dark** backgrounds; there is no light-theme mode.
 
 ### When output is plain (no ANSI colors)
 
