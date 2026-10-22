@@ -32,10 +32,10 @@ In the web and desktop GUI, type `/` at the start of a message for command and i
 
 ## Features
 
-- Interactive readline REPL plus one-shot runs: [`exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/cmd/solomon/main.go), [`temp exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/cmd/solomon/main.go)
-- Configuration and state under `~/.solomon`: [`config.toml`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/internal/paths/paths.go), `mcp.json`, `projects/`, `exported/`, `logs/`, `skills.json`, project-scoped dirs
-- First-run or incomplete LLM setup via [`RunInitialSetup`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/internal/config/onboard_setup.go); re-run with `/onboard` ([`RunOnboardWizard`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/internal/config/onboard.go))
-- **Working directory ↔ project**: stable id from cwd; chats and skills partitioned per tree ([`project.Resolve`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/internal/project/project.go))
+- Interactive readline REPL plus one-shot runs: [`exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/cmd/solomon/main.go), [`temp exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/cmd/solomon/main.go)
+- Configuration and state under `~/.solomon`: [`config.toml`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/internal/paths/paths.go), `mcp.json`, `projects/`, `exported/`, `logs/`, `skills.json`, project-scoped dirs
+- First-run or incomplete LLM setup via [`RunInitialSetup`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/internal/config/onboard_setup.go); re-run with `/onboard` ([`RunOnboardWizard`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/internal/config/onboard.go))
+- **Working directory ↔ project**: stable id from cwd; chats and skills partitioned per tree ([`project.Resolve`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/internal/project/project.go))
 - **Skills**: `solomon add` / `solomon remove`; `/skills`, `/add`, dynamic skill slashes, and forced `/skill:<name> [request]` in-session (authoritative list: `/help`)
 - **Project instructions**: `AGENTS.md` (and fallbacks) plus numbered custom rules injected into the system prompt — see [Project instructions](user-guide--project-instructions)
 - **MCP clients**: optional `mcp.json`; discovered tools exposed to the model as remote tools
@@ -57,7 +57,7 @@ In the web and desktop GUI, type `/` at the start of a message for command and i
 | Skill remove | `solomon remove skill <name>` |
 | Local server | `solomon server start\|status\|stop\|restart\|logs` |
 
-Exact usage strings: [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/cmd/solomon/main.go).
+Exact usage strings: [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/cmd/solomon/main.go).
 
 ## Local server
 
@@ -149,7 +149,7 @@ Stdout is JSON-only in machine mode; diagnostics go to stderr. Example workflow:
 
 ## Slash commands
 
-In the REPL, type `/help` for the authoritative sorted catalogue ([`commands.Registry`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/internal/agent/commands/help.go)).
+In the REPL, type `/help` for the authoritative sorted catalogue ([`commands.Registry`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/internal/agent/commands/help.go)).
 
 **Tab completion:** press Tab after `/` to complete command names (built-ins and installed skills) and many first arguments (e.g. `/log`, `/reasoning`, `/add`, `/remove`, `/resume`, `/goto`). On shell input (`!command` or plain lines when shell-first is on), Tab completes PATH command names (including after `|`, `||`, `&&`, `;`), `go` subcommands after `go`, and file paths under the project workspace. There is no completion for `!/…` (treated as shell text, not slash). Details: [Terminal setup — Tab completion](user-guide--terminal-setup). Disable with `SOLOMON_NO_COMPLETE=1`.
 
@@ -177,7 +177,7 @@ Highlights:
 | `/mcp`, `/integrations` | List MCP servers; Cursor sidecar health and URL |
 | `/cursortools` | Confirm deprecated Cursor native tools stay off — only after `/connect` → Cursor API |
 | `/reasoning`, `/thinking` | Main-chat reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`/Extra high, `max`); streamed reasoning preview |
-| `/subagent` | List and control persisted subagent sessions |
+| `/agents` | Show the global active-agent tree and control project subagents |
 | `/log`, `/stats`, `/max_response`, `/timeout` | Log verbosity; token footer; output cap; subagent minutes |
 | `/name`, `/language` | User name and reply language in system prompt (saved) |
 | `/fast` | Cursor fast mode when supported by the active provider (saved) |
@@ -196,20 +196,20 @@ After the welcome banner, Solomon runs a short HTTPS reachability check in the b
 
 Slash commands persist many settings to `config.toml` (for example `/name` → `user_name`, `/language` → `response_language`, `/stats` → `show_usage_stats`, `/fast` → `fast_mode`, `/cursortools` → forces `cursor_internal_tools = false`, `/autoupdate` → `autoupdate`). Field mapping: [Configuration](user-guide--configuration#repl-slash-commands-and-config-fields). `/export` reads `[export].path` but does not write config.
 
-### `/subagent` — list and control nested runs
+### `/agents` — global active-agent tree
 
-`/subagent` lists the persisted nested sessions available to the current Solomon home and project. Each entry shows its title, status, and full `subchatId`. The title is normally derived from the task; use the ID when titles are ambiguous.
+`/agents` shows the global Active Agents tree from the daemon, across all projects. Each line contains `<id> <model> (<reasoning> <fast>) in <folder> <intent>`, with nested subagents indented below their parent. Fast mode uses a yellow lightning symbol in UTF-8 terminals, with `fast=on` as the ASCII fallback; disabled and unknown states use `fast=off` and `fast=?`. Color-disable settings remain respected. Unknown execution metadata is shown explicitly. Control actions still target persisted subagent sessions in the current project.
 
 | Invocation | Behavior |
 |------------|----------|
-| `/subagent` | List subagent sessions, newest first |
-| `/subagent resume <id\|title>` | Resume a non-running session in the background; the stored transcript is continued |
-| `/subagent stop <id\|title>` | Stop the live run, persist it as `paused`, and keep it resumable |
-| `/subagent cancel <id\|title>` | Stop the live run and persist it as `cancelled`; the transcript remains on disk |
+| `/agents` | Show the global active-agent tree |
+| `/agents resume <id\|title>` | Resume a non-running session in the background; the stored transcript is continued |
+| `/agents stop <id\|title>` | Stop the live run, persist it as `paused`, and keep it resumable |
+| `/agents cancel <id\|title>` | Stop the live run and persist it as `cancelled`; the transcript remains on disk |
 
 `stop` and `cancel` interrupt the active context and wait for it to finish before writing the final status. A control command may take up to ten seconds while a provider request is being cancelled. `resume` starts asynchronously and prints the new background run information.
 
-The `/subagent` command controls sessions created by the native `subagent` tool. It does not expose a separate foreground viewer: to continue a session with a new task, use the native tool with `resume: "<subchatId>"` and `task`, optionally adding `interrupt: true` when the resumed session is still active.
+The `/agents` command controls sessions created by the native `subagent` tool. It does not expose a separate foreground viewer: to continue a session with a new task, use the native tool with `resume: "<subchatId>"` and `task`, optionally adding `interrupt: true` when the resumed session is still active.
 
 Subagent status values are `running`, `queued`, `paused`, `done`, and `cancelled`. A timed-out or failed run is saved as `paused` so it can be resumed. Subagents cannot be persisted from an ephemeral parent session (`solomon temp exec` or `/temp`).
 
@@ -267,7 +267,7 @@ Solomon always prints the **absolute path** of the written file. When the defaul
 - Full readable transcript: user and assistant text, reasoning (blockquote), tool call/result lines, checkpoint tags — no ANSI colors
 - Image placeholders (`[img-N]`) preserved in the body; a trailing `## Images` section maps each placeholder to `data:image/…;base64,…`
 
-Implementation: [`export.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/internal/agent/commands/export.go), [`export_transcript.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/internal/agent/commands/export_transcript.go). Config: [Configuration — `[export]`](configuration.md#export-chat-markdown-exports).
+Implementation: [`export.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/internal/agent/commands/export.go), [`export_transcript.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/internal/agent/commands/export_transcript.go). Config: [Configuration — `[export]`](configuration.md#export-chat-markdown-exports).
 
 ### `/btw` side questions
 

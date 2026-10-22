@@ -2,7 +2,7 @@
 
 Solomon features listed by **fame**: how often the same capability appears across terminal coding agents (Claude Code, OpenAI Codex, OpenCode, OpenClaw, Pi, Hermes-style agents, Cursor CLI, and similar). Higher rank means more agents ship something comparable. Ties break **alphabetically** by title.
 
-Each entry is a short title plus a brief description. Items marked **(in the future)** are tracked in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/TODO.md) but not fully delivered yet. Implemented behavior links to the wiki where it exists. Code map: [Package index](architecture--package-index) · change recipes: [Cookbook](development--cookbook).
+Each entry is a short title plus a brief description. Items marked **(in the future)** are tracked in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/TODO.md) but not fully delivered yet. Implemented behavior links to the wiki where it exists. Code map: [Package index](architecture--package-index) · change recipes: [Cookbook](development--cookbook).
 
 Capabilities that are rare or combined in ways other terminal agents do not match are listed separately under [Solomon-only and distinctive features](#solomon-only-and-distinctive-features).
 
@@ -62,7 +62,7 @@ The `docsRetrieval` build tool and `/docs <query>` slash command search the embe
 
 ### Headless one-shot execution
 
-Run `solomon exec <prompt>` or `solomon temp exec <prompt>` without entering the REPL, with shell-style tokenization for the prompt. Claude Code (`-p`), Codex (`exec`), and OpenCode support non-interactive runs for scripts and automation. Entry: [`cmd/solomon/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/cmd/solomon/exec.go), [Startup and CLI](architecture--startup-and-cli).
+Run `solomon exec <prompt>` or `solomon temp exec <prompt>` without entering the REPL, with shell-style tokenization for the prompt. Claude Code (`-p`), Codex (`exec`), and OpenCode support non-interactive runs for scripts and automation. Entry: [`cmd/solomon/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/cmd/solomon/exec.go), [Startup and CLI](architecture--startup-and-cli).
 
 ### Local server (`solomon server`) **(implemented)**
 
@@ -102,11 +102,11 @@ The canonical workspace root yields a stable 64-char project id; chats, plans, s
 
 ### Subagent delegation
 
-The `subagent` tool spawns a nested agent turn with its own system prompt file and task string, subject to `subagent_timeout_minutes` (REPL: `/timeout`). Role scores are assigned manually in `[[roles.subagent]]`; automatic benchmark refresh and score fill are temporarily disabled. It is a **native** tool in **agent** mode and legacy **build** mode only — not in the deferred `searchTools` catalog, not callable from orchestrate WASM scripts. Runs can be synchronous or background (`run_in_background: true`); background runs are persisted and can be managed with `/subagent stop|cancel|resume`. `interrupt: true` cancels an active resumed run before applying a new task. `reasoningEffort` (or `subagent_reasoning_effort`) controls the nested request independently of the main chat. Claude Code, Codex, and Cursor Task-style flows parallelize work similarly.
+The `subagent` tool spawns a nested agent turn with its own system prompt file and task string, subject to `subagent_timeout_minutes` (REPL: `/timeout`). Role scores are assigned manually in `[[roles.subagent]]`; automatic benchmark refresh and score fill are temporarily disabled. It is a **native** tool in **agent** mode and legacy **build** mode only — not in the deferred `searchTools` catalog, not callable from orchestrate WASM scripts. Runs can be synchronous or background (`run_in_background: true`); background runs are persisted and can be managed with `/agents stop|cancel|resume`. `interrupt: true` cancels an active resumed run before applying a new task. `reasoningEffort` (or `subagent_reasoning_effort`) controls the nested request independently of the main chat. Claude Code, Codex, and Cursor Task-style flows parallelize work similarly.
 
 Optional **`[[roles.subagent]]`** entries in `config.toml` define an economical model pool: the primary agent calls **`listSubAgents`** to inspect `description` and the scores assigned by the user, then passes **`roleProvider`** and **`roleModel`** to **`subagent`**. Omit both role fields to keep the session model. Rows are validated against live provider model lists on config load/save (network required when roles are configured). Config: [Configuration — subagent roles](user-guide--configuration#subagent-roles).
 
-Subagent transcripts are persisted under the project’s `SubchatsDir` with stable IDs, messages, parent linkage, status, role selection, and reasoning effort. Background runs stay registered while active; `/subagent stop` and `/subagent cancel` interrupt the live context and write `paused` or `cancelled`. `/subagent resume`, or the native tool with `resume`, continues the stored transcript. See [Subagent persistence and lifecycle](architecture--sessions-and-storage#subagent-persistence-and-lifecycle) and [Usage and commands — `/subagent`](user-guide--usage-and-commands#subagent--list-and-control-nested-runs).
+Subagent transcripts are persisted under the project’s `SubchatsDir` with stable IDs, messages, parent linkage, status, role selection, and reasoning effort. Background runs stay registered while active; `/agents stop` and `/agents cancel` interrupt the live context and write `paused` or `cancelled`. `/agents resume`, or the native tool with `resume`, continues the stored transcript. See [Subagent persistence and lifecycle](architecture--sessions-and-storage#subagent-persistence-and-lifecycle) and [Usage and commands — `/agents`](user-guide--usage-and-commands#agents--global-active-agent-tree).
 
 ### Agent skills
 
@@ -122,11 +122,11 @@ Install skills with `/add` (skills.sh URL, `npx skills add …`, or local `SKILL
 
 ### Machine-readable CI output
 
-`solomon exec --json` emits one JSON report; `--jsonl` streams events for pipelines, with documented exit codes and `--fail-on-tool-error`. Event schema: [`internal/agent/cievents/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/9f45759505f945a6ce6da1857d15170174362801/internal/agent/cievents). Codex `exec` and similar flags support automation without a TTY. Example workflow: [ci-github-actions.example.yml](development/ci-github-actions.example.yml).
+`solomon exec --json` emits one JSON report; `--jsonl` streams events for pipelines, with documented exit codes and `--fail-on-tool-error`. Event schema: [`internal/agent/cievents/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/internal/agent/cievents). Codex `exec` and similar flags support automation without a TTY. Example workflow: [ci-github-actions.example.yml](development/ci-github-actions.example.yml).
 
 ### Reasoning and thinking display
 
-`/reasoning` sets main-chat effort (`none|low|med|medium|high|xhigh|max`; `xhigh` is shown as **Extra high**); `/thinking` toggles streamed reasoning preview (dim) and tool echo styling. Nested runs use `subagent_reasoning_effort` by default and can override it per tool call with `reasoningEffort`. Extended thinking blocks on Anthropic are **(in the future)** in [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/TODO.md). Codex and Claude Code expose comparable effort controls.
+`/reasoning` sets main-chat effort (`none|low|med|medium|high|xhigh|max`; `xhigh` is shown as **Extra high**); `/thinking` toggles streamed reasoning preview (dim) and tool echo styling. Nested runs use `subagent_reasoning_effort` by default and can override it per tool call with `reasoningEffort`. Extended thinking blocks on Anthropic are **(in the future)** in [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/TODO.md). Codex and Claude Code expose comparable effort controls.
 
 ### Clipboard images in the REPL
 
@@ -178,7 +178,7 @@ Optional `[api_resilience]` configures retries, backoff, jitter, timeouts, and c
 
 ### Stream integrity (fail-closed SSE)
 
-If the SSE accumulator detects inconsistent completion chunks (e.g. mismatched `id`), the turn aborts without persisting partial assistant content. Reduces forgery/jailbreak surfaces on streamed completions. Implementation: [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/internal/llm/stream/completion.go), tests in [`test/stream_integrity_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/test/stream_integrity_test.go).
+If the SSE accumulator detects inconsistent completion chunks (e.g. mismatched `id`), the turn aborts without persisting partial assistant content. Reduces forgery/jailbreak surfaces on streamed completions. Implementation: [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/internal/llm/stream/completion.go), tests in [`test/stream_integrity_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/test/stream_integrity_test.go).
 
 ### Tool output limits
 
@@ -246,7 +246,7 @@ Numbered **custom rules** (`/add rule`, `/add projectrule`, `/rules`, renumber o
 
 ## Planned features (in the future)
 
-The following are listed in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/TODO.md) only. They are ordered by the same fame heuristic where applicable; all titles include **(in the future)**.
+The following are listed in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/TODO.md) only. They are ordered by the same fame heuristic where applicable; all titles include **(in the future)**.
 
 ### Autosuggest from session history **(in the future)**
 
@@ -311,4 +311,4 @@ Persist `ThinkingBlocks` and enable API `thinking` budgets once the Anthropic ba
 - [Package index](architecture--package-index)
 - [Usage and commands](user-guide--usage-and-commands)
 - [Overview](architecture--overview)
-- [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9f45759505f945a6ce6da1857d15170174362801/TODO.md) — backlog and priorities
+- [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5dccd5d5c0b0a0777f762f8f3639007c1159bf5f/TODO.md) — backlog and priorities
