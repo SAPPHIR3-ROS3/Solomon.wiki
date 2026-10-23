@@ -33,12 +33,12 @@ installers, coordinated updates, desktop provisioning, and daemon discovery.
 
 ## Regression checks
 
-The tests in [installation recovery](https://github.com/SAPPHIR3-ROS3/Solomon/blob/bca6143100926e47f50d533d1a333a41a14826db/test/installation_recovery_test.go),
-[installation scripts](https://github.com/SAPPHIR3-ROS3/Solomon/blob/bca6143100926e47f50d533d1a333a41a14826db/test/installation_scripts_test.go),
-[preparation failure](https://github.com/SAPPHIR3-ROS3/Solomon/blob/bca6143100926e47f50d533d1a333a41a14826db/test/installation_prepare_test.go),
-[hot install](https://github.com/SAPPHIR3-ROS3/Solomon/blob/bca6143100926e47f50d533d1a333a41a14826db/test/hot_install_test.go),
-[runtime update](https://github.com/SAPPHIR3-ROS3/Solomon/blob/bca6143100926e47f50d533d1a333a41a14826db/test/lifecycle_update_test.go), and
-[desktop installation](https://github.com/SAPPHIR3-ROS3/Solomon/blob/bca6143100926e47f50d533d1a333a41a14826db/test/desktop_install_test.go) exercise isolated
+The tests in [installation recovery](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4da7646e6b94724c6d06d3afd88a48f9edc2482e/test/installation_recovery_test.go),
+[installation scripts](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4da7646e6b94724c6d06d3afd88a48f9edc2482e/test/installation_scripts_test.go),
+[preparation failure](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4da7646e6b94724c6d06d3afd88a48f9edc2482e/test/installation_prepare_test.go),
+[hot install](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4da7646e6b94724c6d06d3afd88a48f9edc2482e/test/hot_install_test.go),
+[runtime update](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4da7646e6b94724c6d06d3afd88a48f9edc2482e/test/lifecycle_update_test.go), and
+[desktop installation](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4da7646e6b94724c6d06d3afd88a48f9edc2482e/test/desktop_install_test.go) exercise isolated
 homes, ports, executables, and mock downloads. They never replace the user's
 installation or terminate the user's daemon.
 
