@@ -4,7 +4,7 @@ Use this guide for a first local change. Keep the change focused, include a regr
 
 ## Prerequisites and checkout
 
-Install Git, Go at the version required by [go.mod](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9fbf89e8436726b291ab457276225491bf53b52f/go.mod), Node.js 20+ with npm, and GNU Make. Native desktop development additionally requires the platform toolchain: GTK3/WebKitGTK 4.1 development packages on Linux, Xcode Command Line Tools on macOS, or the Windows desktop build prerequisites and WebView2. The CLI build does not require the Linux desktop headers.
+Install Git, Go at the version required by [go.mod](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0b5f7c4c46c2db5a3738438dcd148e701afd15a6/go.mod), Node.js 20+ with npm, and GNU Make. Native desktop development additionally requires the platform toolchain: GTK3/WebKitGTK 4.1 development packages on Linux, Xcode Command Line Tools on macOS, or the Windows desktop build prerequisites and WebView2. The CLI build does not require the Linux desktop headers.
 
 ```bash
 git clone https://github.com/SAPPHIR3-ROS3/Solomon.git

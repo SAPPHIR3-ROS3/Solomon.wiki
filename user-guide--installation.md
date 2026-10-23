@@ -4,7 +4,7 @@ How to install Solomon and ensure `solomon` is on your shell `PATH`.
 
 ## Requirements
 
-- [Go](https://go.dev/) **1.25.0+** ([`go.mod`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9fbf89e8436726b291ab457276225491bf53b52f/go.mod))
+- [Go](https://go.dev/) **1.25.0+** ([`go.mod`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0b5f7c4c46c2db5a3738438dcd148e701afd15a6/go.mod))
 - Node.js **20+** and npm for the native CloakBrowser fallback (the standard installer ensures them)
 - Network access for `go install` or the install script
 - Desktop runtime: WebView2 on Windows; GTK3 and WebKit2GTK 4.1 on Linux.
@@ -124,9 +124,6 @@ dependency check, use `make gui-deps`.
 Use `solomon upgrade` to update an active release installation. Standalone release
 installers require Solomon to be closed; they do not replace files underneath
 active clients. Downloads require a matching release checksum.
-
-Failure cases and recovery guarantees are documented in the
-[installation reliability audit](development--installation-audit).
 
 ## Verify install
 

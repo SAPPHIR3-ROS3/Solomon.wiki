@@ -10,7 +10,6 @@ How to build, test, and tag Solomon from source.
 | [contributing.md](development--contributing) | First contribution, local setup and pre-PR checks |
 | [building-and-releases.md](development--building-and-releases) | `go vet`, build, release workflow, CI |
 | [testing.md](development--testing) | Test layout, pyramid, helpers, when to mock |
-| [site-performance.md](development--site-performance) | Pages build, offline renderer checks and website performance |
 | [chat-performance.md](development--chat-performance) | In-app thread timings and reproducible navigation benchmark |
 | [cookbook.md](development--cookbook) | Recipes: slash, tools, REPL, providers, Cursor |
 | [ci-github-actions.example.yml](development/ci-github-actions.example.yml) | Example workflow: `--jsonl` stream and `--json` report |
