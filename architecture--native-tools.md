@@ -18,7 +18,7 @@ Built-in OpenAI function tools implemented in Go (plan and build sets), plus rou
 | `deep_research.go`, `research_status.go` | Background deep research and job status |
 | `docs_retrieval.go` | Embedded docs BM25 search (`docsRetrieval`) |
 | `exec.go` | `Exec`, `resolveToolInvocation`, dispatch |
-| `env.go` | Type alias to [`internal/agent/toolenv/Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/agent/toolenv/env.go) |
+| `env.go` | Type alias to [`internal/agent/toolenv/Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/caa63dd9f1ec48075c879839d03ffec97a520a63/internal/agent/toolenv/env.go) |
 | `internal/agent/toolenv/` | Canonical `Env` definition (avoids import cycles) |
 | `dump_*.go` | Text descriptions for system prompt |
 | `internal/tooling/parse.go`, `reflect.go` | Invocation parse and reflection |
@@ -46,9 +46,15 @@ Built-in OpenAI function tools implemented in Go (plan and build sets), plus rou
 | `fetchWeb`, `webSearch`, `switchMode` | chat |
 | `customizeUI` | agent and chat; prepare and switch Solomon's frontend without restarting the daemon |
 
-`subagent` is a native function tool in agent mode. It accepts `run_in_background` for a persisted asynchronous run, `reasoningEffort` for a per-run override, and `interrupt` together with `resume` to cancel the active run before adding a new task. `/subagent stop` and `/subagent cancel` also cancel the live background context before persisting its final status.
+### Image reads
+
+`readFile` recognizes PNG, JPEG, and WebP by their binary signatures, including files without an extension. `sdk.ReadFile(path, intent)` automatically attaches the image to the orchestrate result even when the script does not print its return value. The returned string describes the image; `sdk.ReadFileInfo` also exposes `Type`, `MIMEType`, `Width`, `Height`, and `SizeBytes`. Existing text reads and their line ranges retain their behavior. Image reads reject line ranges, malformed image headers, and files larger than 5 MiB.
+
+Attachments bypass textual tool-output truncation and are saved as byte snapshots in the message's `tool_images` field, so replay survives source-file edits or deletion. OpenAI-compatible requests send image content in a user message after the complete batch of tool replies; Anthropic embeds image blocks inside the corresponding `tool_result`. Cursor Sub sends native MCP image content items and replays tool images as visual history messages. The selected model must support vision; Solomon does not infer model capabilities from model names.
 
 ### `subagent` arguments and results
+
+`subagent` is a native function tool in agent mode. It accepts `run_in_background` for a persisted asynchronous run, `reasoningEffort` for a per-run override, and `interrupt` together with `resume` to cancel the active run before adding a new task. `/subagent stop` and `/subagent cancel` also cancel the live background context before persisting its final status.
 
 | Argument | Required / default | Behavior |
 |----------|--------------------|----------|
@@ -82,7 +88,7 @@ When `[[roles.subagent]]` is configured in `config.toml`, the primary agent can 
 
 Role rows are validated on **config load and save**: provider must exist in `[providers]`, the provider API must be reachable, and the model id must appear in that provider’s model list (`ListModelsForProviderAll`, same path as `/models`). Runtime `subagent` calls also require `roleProvider` + `roleModel` to match a configured pool row (`listSubAgents`). Invalid pairs are rejected with a hint to call `listSubAgents`. Resume and deferred nested spawns restore `role_provider` / `role_model` from the subsession or pending spawn payload when omitted.
 
-Config schema: [`config.Roles`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/config/roles.go). Manual table model: [`internal/roles/table.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/roles/table.go).
+Config schema: [`config.Roles`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/caa63dd9f1ec48075c879839d03ffec97a520a63/internal/config/roles.go). Manual table model: [`internal/roles/table.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/caa63dd9f1ec48075c879839d03ffec97a520a63/internal/roles/table.go).
 
 ## `editFile` semantics (build)
 
@@ -110,7 +116,7 @@ Cursor `Grep`, `Glob`, and `SemanticSearch` map to `find` via the sidecar bridge
 
 ## Router flow
 
-Legacy XML invocations (when `[tools].legacy` is enabled) are parsed by [`internal/tooling/legacy_xml.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/tooling/legacy_xml.go) and [`legacy_stream.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/tooling/legacy_stream.go); tool names are validated against the active native + MCP tool set before execution.
+Legacy XML invocations (when `[tools].legacy` is enabled) are parsed by [`internal/tooling/legacy_xml.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/caa63dd9f1ec48075c879839d03ffec97a520a63/internal/tooling/legacy_xml.go) and [`legacy_stream.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/caa63dd9f1ec48075c879839d03ffec97a520a63/internal/tooling/legacy_stream.go); tool names are validated against the active native + MCP tool set before execution.
 
 | Config | Request carries API tool schemas | Parser accepts |
 |--------|----------------------------------|----------------|
@@ -134,7 +140,7 @@ flowchart TD
 
 ## `toolenv`
 
-Passed into every native tool via [`tools.Exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/agent/tools/exec.go). The struct is defined in [`internal/agent/toolenv/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/agent/toolenv/env.go) and re-exported as `tools.Env` in [`tools/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/agent/tools/env.go). Runtime builds it per invocation in [`Runtime.toolEnv(inv)`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/agent/runtime/exec.go), including the invocation's checkpoint sequence so concurrent edits remain associated with the right tool call.
+Passed into every native tool via [`tools.Exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/caa63dd9f1ec48075c879839d03ffec97a520a63/internal/agent/tools/exec.go). The struct is defined in [`internal/agent/toolenv/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/caa63dd9f1ec48075c879839d03ffec97a520a63/internal/agent/toolenv/env.go) and re-exported as `tools.Env` in [`tools/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/caa63dd9f1ec48075c879839d03ffec97a520a63/internal/agent/tools/env.go). Runtime builds it per invocation in [`Runtime.toolEnv(inv)`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/caa63dd9f1ec48075c879839d03ffec97a520a63/internal/agent/runtime/exec.go), including the invocation's checkpoint sequence so concurrent edits remain associated with the right tool call.
 
 | Field | Purpose |
 |-------|---------|
@@ -157,8 +163,8 @@ To add a new callback: extend `toolenv.Env`, wire it in `runtime/exec.go`, use i
 
 ## Related code
 
-- [`internal/agent/tools/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/agent/tools/exec.go)
-- [`internal/agent/runtime/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/agent/runtime/exec.go)
+- [`internal/agent/tools/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/caa63dd9f1ec48075c879839d03ffec97a520a63/internal/agent/tools/exec.go)
+- [`internal/agent/runtime/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/caa63dd9f1ec48075c879839d03ffec97a520a63/internal/agent/runtime/exec.go)
 
 ## See also
 
