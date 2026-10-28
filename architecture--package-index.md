@@ -107,6 +107,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/title/` | Chat title slug and LLM refinement | [Supporting packages](architecture--supporting-packages) |
 | `internal/modelsapi/` | List models from provider API | [Supporting packages](architecture--supporting-packages) |
 | `internal/networkhttp/` | Refresh HTTP connection pools when system routes change and before retries | [Supporting packages](architecture--supporting-packages) |
+| `internal/networkpolicy/` | Persist interface selection, identify network devices, and control Solomon access through interfaces and Tailscale MagicDNS | [Interface and terminal](user-guide--interface-and-terminal) |
 | `internal/modelcatalogcache/` | Persistent cache for provider model catalog lookups | [Supporting packages](architecture--supporting-packages) |
 | `internal/modelsdev/` | Development model catalog source and normalization | [Supporting packages](architecture--supporting-packages) |
 | `internal/logo/` | ASCII banner | [Supporting packages](architecture--supporting-packages) |
@@ -132,7 +133,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8e8fbd8ae00976804b7ed072acc15499a696a986/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8e8fbd8ae00976804b7ed072acc15499a696a986/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/946339fd0cd08d4e53c95b116e2746dfe01ffd0e/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
