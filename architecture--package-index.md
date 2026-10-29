@@ -74,6 +74,9 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/sandbox/worker/` | `solomon sandbox-worker` serve loop | [Plan vs build](architecture--plan-vs-build) |
 | `internal/tooloutput/` | Tool result truncation and spill to `temp/` | [Supporting packages](architecture--supporting-packages) |
 | `internal/tooloutput/process/` | Cross-process temp cleanup coordination | [Supporting packages](architecture--supporting-packages) |
+| `internal/imagepreview/` | Fractional block image rendering | [Image previews](user-guide--image-previews) |
+| `internal/mediaartifact/` | Media descriptors and persistent snapshots | [Image previews](user-guide--image-previews) |
+| `internal/terminalmedia/` | Terminal media presentation | [Image previews](user-guide--image-previews) |
 | `internal/mcp/` | MCP client manager and OpenAI adapter | [MCP integration](architecture--mcp-integration) |
 | `internal/cloak/` | Go-owned native CloakBrowser client and minimal official Playwright shim | [MCP integration](architecture--mcp-integration#native-cloakbrowser-fallback) |
 | `internal/skills/` | Skill registry, install, search | [Skills and slash](architecture--skills-and-slash) |
@@ -133,7 +136,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4f3294cfb1a018ab25f2dcb469ea961fb2502c7e/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4f3294cfb1a018ab25f2dcb469ea961fb2502c7e/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/70c0f35656e145b203cfbae3a0cf8ff4f3506e71/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/70c0f35656e145b203cfbae3a0cf8ff4f3506e71/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
