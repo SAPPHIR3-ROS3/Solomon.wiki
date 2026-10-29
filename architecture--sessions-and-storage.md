@@ -87,10 +87,10 @@ See [Data layout](user-guide--data-layout) for the full `~/.solomon` tree diagra
 
 ## Related code
 
-- [`internal/chatstore/store.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0b3603743ae6f19be5e0780e992eea4506f4bc5e/internal/chatstore/store.go)
-- [`internal/chatstore/subsession.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0b3603743ae6f19be5e0780e992eea4506f4bc5e/internal/chatstore/subsession.go)
-- [`internal/agent/runtime/subagent_registry.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0b3603743ae6f19be5e0780e992eea4506f4bc5e/internal/agent/runtime/subagent_registry.go)
-- [`internal/project/project.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0b3603743ae6f19be5e0780e992eea4506f4bc5e/internal/project/project.go)
+- [`internal/chatstore/store.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4f3294cfb1a018ab25f2dcb469ea961fb2502c7e/internal/chatstore/store.go)
+- [`internal/chatstore/subsession.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4f3294cfb1a018ab25f2dcb469ea961fb2502c7e/internal/chatstore/subsession.go)
+- [`internal/agent/runtime/subagent_registry.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4f3294cfb1a018ab25f2dcb469ea961fb2502c7e/internal/agent/runtime/subagent_registry.go)
+- [`internal/project/project.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4f3294cfb1a018ab25f2dcb469ea961fb2502c7e/internal/project/project.go)
 
 ## See also
 

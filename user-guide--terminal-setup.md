@@ -60,9 +60,14 @@ the logo to its column and abbreviates the information text, keeping the frame
 within the available width. It does not scale the drawing or redraw an already
 printed banner when the terminal window is resized.
 
+## Image previews
+
+Local visual media output uses fractional blocks with RGB or 256-color ANSI. See [Image previews](user-guide--image-previews) for the standalone
+`solomon image` command and conversation settings.
+
 ## Colors
 
-Styling is handled by [`internal/termcolor`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/0b3603743ae6f19be5e0780e992eea4506f4bc5e/internal/termcolor) on top of [lipgloss](https://github.com/charmbracelet/lipgloss) and [termenv](https://github.com/muesli/termenv). The palette is fixed for **dark** backgrounds; there is no light-theme mode.
+Styling is handled by [`internal/termcolor`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/4f3294cfb1a018ab25f2dcb469ea961fb2502c7e/internal/termcolor) on top of [lipgloss](https://github.com/charmbracelet/lipgloss) and [termenv](https://github.com/muesli/termenv). The palette is fixed for **dark** backgrounds; there is no light-theme mode.
 
 ### When output is plain (no ANSI colors)
 
