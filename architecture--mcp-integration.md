@@ -117,6 +117,8 @@ The public install path requires Node.js 20+, `cloakbrowser`, and
 Solomon-managed cache. Runtime auto-update is disabled so the installed binary
 does not change behind Solomon's back.
 
+The native browser also provides deferred automation and diagnostics: see [CloakBrowser automation](architecture--cloak).
+
 ## Startup flow
 
 ```mermaid
@@ -149,8 +151,8 @@ Roots are configured per manager and Solomon's runtime supplies the current proj
 
 ## Related code
 
-- [`internal/mcp/manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/70c0f35656e145b203cfbae3a0cf8ff4f3506e71/internal/mcp/manager.go)
-- [`internal/agent/runtime/mcp.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/70c0f35656e145b203cfbae3a0cf8ff4f3506e71/internal/agent/runtime/mcp.go)
+- [`internal/mcp/manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f6f225a298099abf43226021093d7eb8dd889ec4/internal/mcp/manager.go)
+- [`internal/agent/runtime/mcp.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f6f225a298099abf43226021093d7eb8dd889ec4/internal/agent/runtime/mcp.go)
 
 ## See also
 
