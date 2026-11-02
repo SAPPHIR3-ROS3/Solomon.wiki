@@ -1,8 +1,8 @@
 # Documentation publishing: GitHub Wiki and Pages
 
-The source of truth is `docs/`. The [Wiki workflow](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1d79a1f8da342efa20dc7f06a38e2d481f0c1ca0/.github/workflows/wiki.yml) validates pull requests and publishes changes on `main`. Generator, test and workflow changes also trigger it. Manual dispatch supports retries.
+The source of truth is `docs/`. The [Wiki workflow](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a212d9c3adb6935a870f70fd2c8755540915d9bb/.github/workflows/wiki.yml) validates pull requests and publishes changes on `main`. Generator, test and workflow changes also trigger it. Manual dispatch supports retries.
 
-The [Pages workflow](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1d79a1f8da342efa20dc7f06a38e2d481f0c1ca0/.github/workflows/pages.yml) independently builds the website and a responsive, JavaScript-free Wiki from the same source. Neither workflow waits for or calls the other; Pages does not require `WIKI_TOKEN`.
+The [Pages workflow](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a212d9c3adb6935a870f70fd2c8755540915d9bb/.github/workflows/pages.yml) independently builds the website and a responsive, JavaScript-free Wiki from the same source. Neither workflow waits for or calls the other; Pages does not require `WIKI_TOKEN`.
 
 ## GitHub Wiki initial setup
 
