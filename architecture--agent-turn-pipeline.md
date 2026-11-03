@@ -114,7 +114,7 @@ See [Configuration — `[tools]`](../user-guide/configuration.md#tools-legacy-xm
 
 ## Nested agents
 
-The `subagent` tool calls [`nested.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a212d9c3adb6935a870f70fd2c8755540915d9bb/internal/agent/runtime/nested.go) for an isolated nested stream. Detail: [Runtime — orchestration](architecture--runtime-orchestration#nested-subagent).
+The `subagent` tool calls [`nested.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/210e03740e2c3e9684b6cddc9607373cb7c11441/internal/agent/runtime/nested.go) for an isolated nested stream. Detail: [Runtime — orchestration](architecture--runtime-orchestration#nested-subagent).
 
 | Step | Behavior |
 |------|----------|
@@ -127,7 +127,7 @@ Subchat persistence: [Sessions and storage](architecture--sessions-and-storage).
 
 ## Tool output limits
 
-After each tool returns, `applyToolOutput` (via [`internal/tooloutput/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/a212d9c3adb6935a870f70fd2c8755540915d9bb/internal/tooloutput)) serializes the result and, when it exceeds configured **byte** or **line** thresholds (defaults: 64 KiB, 2048 lines), returns a `---TRUNCATED---` block with `full output at <path>` and writes the full payload to `projects/<project-id>/temp/`. Spill cleanup runs when the **last** Solomon process exits; if other instances are still running, the project id is appended to `~/.solomon/temp.txt` (only when this session produced a spill). Optional overrides: `[tool_output]` in `config.toml`. `readFile` accepts optional `startLine` / `endLine` (1-based) for line-range reads before truncation runs. Details: [Supporting packages — Tool output spill](architecture--supporting-packages#tool-output-spill). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a212d9c3adb6935a870f70fd2c8755540915d9bb/test/tooloutput_test.go).
+After each tool returns, `applyToolOutput` (via [`internal/tooloutput/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/210e03740e2c3e9684b6cddc9607373cb7c11441/internal/tooloutput)) serializes the result and, when it exceeds configured **byte** or **line** thresholds (defaults: 64 KiB, 2048 lines), returns a `---TRUNCATED---` block with `full output at <path>` and writes the full payload to `projects/<project-id>/temp/`. Spill cleanup runs when the **last** Solomon process exits; if other instances are still running, the project id is appended to `~/.solomon/temp.txt` (only when this session produced a spill). Optional overrides: `[tool_output]` in `config.toml`. `readFile` accepts optional `startLine` / `endLine` (1-based) for line-range reads before truncation runs. Details: [Supporting packages — Tool output spill](architecture--supporting-packages#tool-output-spill). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/210e03740e2c3e9684b6cddc9607373cb7c11441/test/tooloutput_test.go).
 
 ## Extension points
 
@@ -136,9 +136,9 @@ After each tool returns, `applyToolOutput` (via [`internal/tooloutput/`](https:/
 
 ## Related code
 
-- [`internal/agent/runtime/turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a212d9c3adb6935a870f70fd2c8755540915d9bb/internal/agent/runtime/turns.go)
-- [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a212d9c3adb6935a870f70fd2c8755540915d9bb/internal/llm/stream/completion.go)
-- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a212d9c3adb6935a870f70fd2c8755540915d9bb/internal/tooloutput/service.go)
+- [`internal/agent/runtime/turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/210e03740e2c3e9684b6cddc9607373cb7c11441/internal/agent/runtime/turns.go)
+- [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/210e03740e2c3e9684b6cddc9607373cb7c11441/internal/llm/stream/completion.go)
+- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/210e03740e2c3e9684b6cddc9607373cb7c11441/internal/tooloutput/service.go)
 
 ## See also
 
