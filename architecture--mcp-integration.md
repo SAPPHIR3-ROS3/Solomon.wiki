@@ -112,7 +112,7 @@ Markdown conversion. The only Node code is the unavoidable Playwright binding
 that loads the official `cloakbrowser` package and exposes a private
 JSON-lines process boundary.
 
-The public install path requires Node.js 20+, `cloakbrowser`, and
+The public install path requires Node.js 22+, `cloakbrowser`, and
 `playwright-core`; the installer downloads the official browser into the
 Solomon-managed cache. Runtime auto-update is disabled so the installed binary
 does not change behind Solomon's back.
@@ -151,8 +151,8 @@ Roots are configured per manager and Solomon's runtime supplies the current proj
 
 ## Related code
 
-- [`internal/mcp/manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/210e03740e2c3e9684b6cddc9607373cb7c11441/internal/mcp/manager.go)
-- [`internal/agent/runtime/mcp.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/210e03740e2c3e9684b6cddc9607373cb7c11441/internal/agent/runtime/mcp.go)
+- [`internal/mcp/manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8e5481168f5b1d99d668689ea17dc6be07c25462/internal/mcp/manager.go)
+- [`internal/agent/runtime/mcp.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8e5481168f5b1d99d668689ea17dc6be07c25462/internal/agent/runtime/mcp.go)
 
 ## See also
 

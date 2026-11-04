@@ -4,8 +4,8 @@ How to install Solomon and ensure `solomon` is on your shell `PATH`.
 
 ## Requirements
 
-- [Go](https://go.dev/) **1.27.3+** ([`go.mod`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/210e03740e2c3e9684b6cddc9607373cb7c11441/go.mod))
-- Node.js **20+** and npm for the native CloakBrowser fallback (the standard installer ensures them)
+- [Go](https://go.dev/) **1.27.3+** ([`go.mod`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8e5481168f5b1d99d668689ea17dc6be07c25462/go.mod))
+- Node.js **22+** and npm for the native CloakBrowser fallback (the standard installer ensures them)
 - Network access for `go install` or the install script
 - Desktop runtime: WebView2 on Windows; GTK3 and WebKit2GTK 4.1 on Linux.
   macOS uses the system WebKit runtime. On Ubuntu/Debian, install the Linux
@@ -29,7 +29,7 @@ CLOAKBROWSER_CACHE_DIR="$PWD/cache" npx --no-install cloakbrowser install
 
 ## Install script (recommended)
 
-Installs Go **1.27.3+** and Node.js **20+** if needed, ensures `make` is available, configures your shell `PATH`, installs Solomon, and provisions the official CloakBrowser fallback.
+Installs Go **1.27.3+** and Node.js **22+** if needed, ensures `make` is available, configures your shell `PATH`, installs Solomon, and provisions the official CloakBrowser fallback.
 
 On macOS, missing Node.js/npm and `make` are installed through Homebrew. At the start of every macOS installation, the installer detects Homebrew in the standard Apple Silicon and Intel locations, or runs its official installer if missing, even when the other dependencies are already available. Homebrew may require administrator credentials and Xcode Command Line Tools; if its setup fails, resolve the reported error and rerun the Solomon installer. The installed Node runtime is added to the current and future shell PATH without forcing links or using MacPorts.
 
