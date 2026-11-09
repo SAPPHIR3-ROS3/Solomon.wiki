@@ -2,7 +2,7 @@
 
 ## Purpose
 
-LLM turns, tool execution, persistence, MCP, checkpoints, nested subagents, and machine-output mode — everything in [`internal/agent/runtime/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime) that is **not** the REPL editor. REPL wiring: [Runtime — REPL input](architecture--runtime-repl). Index: [Runtime hub](architecture--runtime).
+LLM turns, tool execution, persistence, MCP, checkpoints, nested subagents, and machine-output mode — everything in [`internal/agent/runtime/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime) that is **not** the REPL editor. REPL wiring: [Runtime — REPL input](architecture--runtime-repl). Index: [Runtime hub](architecture--runtime).
 
 ## Lifecycle
 
@@ -35,8 +35,8 @@ sequenceDiagram
 
 | File | Key symbols |
 |------|-------------|
-| [`core.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/core.go) | `NewRuntime`, `RunPromptOnce`, `systemPrompt`, `persistSession`, `mutateSession` |
-| [`deferred_chat_title.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/deferred_chat_title.go) | `scheduleDeferredChatTitleFinalize` after first turn with placeholder chat id |
+| [`core.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/core.go) | `NewRuntime`, `RunPromptOnce`, `systemPrompt`, `persistSession`, `mutateSession` |
+| [`deferred_chat_title.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/deferred_chat_title.go) | `scheduleDeferredChatTitleFinalize` after first turn with placeholder chat id |
 
 `systemPrompt` chooses plan vs build templates, injects instructions, rules, tool dumps, MCP dump, legacy syntax. See [Plan vs build](architecture--plan-vs-build).
 
@@ -44,16 +44,16 @@ sequenceDiagram
 
 | File | Key symbols |
 |------|-------------|
-| [`turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/turns.go) | `onUserMessage`, `onUserMessageWithAPIContent`, `runAgentTurns` |
-| [`legacy.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/legacy.go) | `ResolveTurnInvocations`, legacy enable/force helpers |
-| [`tool_print.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/tool_print.go) | Tool intent lines, legacy stream writer, model correction messages |
-| [`exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/exec.go) | `execTool`, `toolEnv` |
+| [`turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/turns.go) | `onUserMessage`, `onUserMessageWithAPIContent`, `runAgentTurns` |
+| [`legacy.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/legacy.go) | `ResolveTurnInvocations`, legacy enable/force helpers |
+| [`tool_print.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/tool_print.go) | Tool intent lines, legacy stream writer, model correction messages |
+| [`exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/exec.go) | `execTool`, `toolEnv` |
 
 Deep sequence: [Agent turn pipeline](architecture--agent-turn-pipeline).
 
 ### Nested subagent
 
-[`nested.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/nested.go) runs an isolated stream for the `subagent` tool:
+[`nested.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/nested.go) runs an isolated stream for the `subagent` tool:
 
 | Function | Behavior |
 |----------|----------|
@@ -61,13 +61,13 @@ Deep sequence: [Agent turn pipeline](architecture--agent-turn-pipeline).
 | `runNestedWithSystem` | Custom `sysPromptPath` merged with inherited instructions |
 | `buildNestedToolDump` | Build tools + MCP dump for nested context |
 
-Returns consolidated text to the parent tool result. Background runs persist their subchat and can be stopped, cancelled, interrupted-and-resumed, or resumed later; see [Sessions and storage](architecture--sessions-and-storage). Wired from [`tools/subagent.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/tools/subagent.go).
+Returns consolidated text to the parent tool result. Background runs persist their subchat and can be stopped, cancelled, interrupted-and-resumed, or resumed later; see [Sessions and storage](architecture--sessions-and-storage). Wired from [`tools/subagent.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/tools/subagent.go).
 
 Optional **`roleProvider`** / **`roleModel`** select a row from `[[roles.subagent]]` (discovered via `listSubAgents`); the nested stream uses that provider’s backend and model instead of the session defaults. Background subagents validate the role **before** persisting the subsession. See [Native tools — subagent roles](architecture--native-tools#subagent-roles).
 
 ## Deep research
 
-[`researchmanager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/researchmanager.go) binds
+[`researchmanager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/researchmanager.go) binds
 the native and deferred research tools to the shared asynchronous
 `research.Manager`. It passes the runtime model, configuration, internal web
 routers, and terminal output callbacks into each job. `deepResearch` returns a
@@ -81,7 +81,7 @@ research](research.md).
 
 | File | Key symbols |
 |------|-------------|
-| [`mcp.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/mcp.go) | `InitMCP`, project-root roots, expose the MCP catalog to `searchTools` and `orchestrate` |
+| [`mcp.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/mcp.go) | `InitMCP`, project-root roots, expose the MCP catalog to `searchTools` and `orchestrate` |
 
 Started asynchronously from `Run`. Detail: [MCP integration](architecture--mcp-integration).
 
@@ -89,8 +89,8 @@ Started asynchronously from `Run`. Detail: [MCP integration](architecture--mcp-i
 
 | File | Key symbols |
 |------|-------------|
-| [`checkpoint.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/checkpoint.go) | `ApplyGotoCheckpoint`, coordinate edit staging restore |
-| [`instructions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/instructions.go) | `activateInstructionsFromAbsPath`, `activateInstructionsFromShellCommand` |
+| [`checkpoint.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/checkpoint.go) | `ApplyGotoCheckpoint`, coordinate edit staging restore |
+| [`instructions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/instructions.go) | `activateInstructionsFromAbsPath`, `activateInstructionsFromShellCommand` |
 
 Checkpoints: [Checkpoints](architecture--checkpoints). Instructions: [Project instructions](user-guide--project-instructions).
 
@@ -98,16 +98,16 @@ Checkpoints: [Checkpoints](architecture--checkpoints). Instructions: [Project in
 
 | File | Key symbols |
 |------|-------------|
-| [`ci_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/ci_run.go) | `runPromptOnceCI`, `ciEmit`, `streamOptsCI`, exit metadata |
+| [`ci_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/ci_run.go) | `runPromptOnceCI`, `ciEmit`, `streamOptsCI`, exit metadata |
 
-Active when `Runtime.EventSink` is set (`solomon exec --json` / `--jsonl`). Schema: [`internal/agent/cievents/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/cievents). User guide: [Machine output](user-guide--usage-and-commands#machine-readable-output---json---jsonl).
+Active when `Runtime.EventSink` is set (`solomon exec --json` / `--jsonl`). Schema: [`internal/agent/cievents/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/cievents). User guide: [Machine output](user-guide--usage-and-commands#machine-readable-output---json---jsonl).
 
 ## Cursor integration (runtime hooks)
 
 | File | Role |
 |------|------|
-| [`cursor_sidecar.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/cursor_sidecar.go) | Ensure Node sidecar for Cursor API provider |
-| [`cursor_native_display.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/cursor_native_display.go) | REPL lines for `solomon_cursor_tool_event` when native tools enabled |
+| [`cursor_sidecar.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/cursor_sidecar.go) | Ensure Node sidecar for Cursor API provider |
+| [`cursor_native_display.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/cursor_native_display.go) | REPL lines for `solomon_cursor_tool_event` when native tools enabled |
 
 Full design, HTTP API, bridge table, debug playbook: **[Cursor integration](architecture--cursor-integration)**.
 
@@ -115,10 +115,10 @@ Full design, HTTP API, bridge table, debug playbook: **[Cursor integration](arch
 
 | File | Role |
 |------|------|
-| [`update.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/update.go) | `refreshUpdateCheck`, `tryAutoUpdateInstall` (startup install + restart), `/update` |
-| [`restart.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/restart.go) | `ErrRestartSolomon` — `/upgrade` triggers re-exec in `cmd` |
+| [`update.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/update.go) | `refreshUpdateCheck`, `tryAutoUpdateInstall` (startup install + restart), `/update` |
+| [`restart.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/restart.go) | `ErrRestartSolomon` — `/upgrade` triggers re-exec in `cmd` |
 
-Backend: [`internal/updater/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/0027e033d198618f13e7789cc008ed977c313b9f/internal/updater).
+Backend: [`internal/updater/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/updater).
 
 ## `onUserMessage` vs visible text
 
@@ -133,21 +133,21 @@ Both paths bump checkpoint, append user message, persist, then `runAgentTurns`.
 
 | Change | Files |
 |--------|-------|
-| New native tool | `internal/agent/tools/` + [`exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/exec.go) env |
-| Turn behavior | [`turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/turns.go) |
-| Persist rules | [`core.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/core.go) `persistSession` |
-| MCP wiring | [`mcp.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/internal/agent/runtime/mcp.go) |
+| New native tool | `internal/agent/tools/` + [`exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/exec.go) env |
+| Turn behavior | [`turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/turns.go) |
+| Persist rules | [`core.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/core.go) `persistSession` |
+| MCP wiring | [`mcp.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/internal/agent/runtime/mcp.go) |
 
 ## Related tests
 
 | Area | Tests |
 |------|-------|
-| Turn loop / legacy | [`test/legacy_runtime_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/test/legacy_runtime_test.go), [`test/legacy_tools_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/test/legacy_tools_test.go) |
-| Checkpoints | [`test/checkpoint_truncate_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/test/checkpoint_truncate_test.go), [`test/checkpoint_staging_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/test/checkpoint_staging_test.go) |
-| CI events | [`test/cievents_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/test/cievents_test.go) |
-| Deep research surfaces | [`test/web_surfaces_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/test/web_surfaces_test.go) |
-| Tool display | [`test/tool_display_checkpoint_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/test/tool_display_checkpoint_test.go) |
-| Instructions | [`test/instructions_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/test/instructions_test.go), [`test/instructions_prompt_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0027e033d198618f13e7789cc008ed977c313b9f/test/instructions_prompt_test.go) |
+| Turn loop / legacy | [`test/legacy_runtime_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/test/legacy_runtime_test.go), [`test/legacy_tools_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/test/legacy_tools_test.go) |
+| Checkpoints | [`test/checkpoint_truncate_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/test/checkpoint_truncate_test.go), [`test/checkpoint_staging_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/test/checkpoint_staging_test.go) |
+| CI events | [`test/cievents_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/test/cievents_test.go) |
+| Deep research surfaces | [`test/web_surfaces_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/test/web_surfaces_test.go) |
+| Tool display | [`test/tool_display_checkpoint_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/test/tool_display_checkpoint_test.go) |
+| Instructions | [`test/instructions_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/test/instructions_test.go), [`test/instructions_prompt_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/15d16ae926fca396622609000c1d28a3c10ea4a3/test/instructions_prompt_test.go) |
 
 Full map: [Runtime hub — Debug playbook](architecture--runtime#debug-playbook).
 
