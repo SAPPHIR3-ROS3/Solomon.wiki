@@ -18,7 +18,7 @@ Built-in OpenAI function tools implemented in Go (plan and build sets), plus rou
 | `deep_research.go`, `research_status.go` | Background deep research and job status |
 | `docs_retrieval.go` | Embedded docs BM25 search (`docsRetrieval`) |
 | `exec.go` | `Exec`, `resolveToolInvocation`, dispatch |
-| `env.go` | Type alias to [`internal/agent/toolenv/Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4107361d605eaaa03e097a23df4bf5ab9b4beb35/internal/agent/toolenv/env.go) |
+| `env.go` | Type alias to [`internal/agent/toolenv/Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/toolenv/env.go) |
 | `internal/agent/toolenv/` | Canonical `Env` definition (avoids import cycles) |
 | `dump_*.go` | Text descriptions for system prompt |
 | `internal/tooling/parse.go`, `reflect.go` | Invocation parse and reflection |
@@ -40,7 +40,7 @@ Built-in OpenAI function tools implemented in Go (plan and build sets), plus rou
 | `createPlan`, `editPlan`, `buildPlan`, todos | agent when `PlanningActive` (or deferred via orchestrate) |
 | `subagent` | agent (native tool_call only; not deferred / orchestrate); optional `roleProvider` + `roleModel` from `[[roles.subagent]]` |
 | `listSubAgents` | agent (lists configured subagent role pool) |
-| `shell`, `readFile`, `editFile`, `find`, `fetchWeb`, `webSearch`, skills | deferred (orchestrate / legacy XML) |
+| `shell`, `readFile`, `editFile`, `find`, `fetchWeb`, `webSearch`, `httpRequest`, `stat`, `copyFile`, `createDir`, skills | deferred (orchestrate / legacy XML) |
 | `deepResearch`, `researchStatus` | chat native; deferred in agent mode (orchestrate / legacy XML) |
 | `searchTools`, `orchestrate`, `switchMode` | agent |
 | `fetchWeb`, `webSearch`, `switchMode` | chat |
@@ -76,6 +76,16 @@ deferred entries through `searchTools` and executes them through `orchestrate`.
 The asynchronous lifecycle, persistence, and GUI report surface are described
 in [Deep research](architecture--research).
 
+## Raw HTTP and file operations
+
+`sdk.CreateDir(path, intent)` creates a directory and missing parents with mode 0755 subject to the host umask. It succeeds when the directory already exists without changing its permissions, and fails if a path component is a file. Empty directories are not preserved by Git checkpoints.
+
+`sdk.HTTPRequest(sdk.HTTPRequestOptions{URL: url}, intent)` sends raw HTTP requests, including to local APIs. Options include `Method`, `Headers`, text `Body` or `BodyBase64`, `TimeoutSeconds` (default 30, maximum 120), and `MaxBytes` (default 1 MiB, maximum 2 MiB). The result contains `Status`, `Headers`, decoded `Body []byte`, `Bytes`, `URL`, and `Truncated`. Non-2xx statuses are returned normally; transport errors are Go errors. Redirects are returned without following them. The host tool transports binary content as base64; the SDK decodes it. Process the response in Go and print only necessary information. Use `FetchWeb` for page-to-Markdown extraction instead.
+
+`sdk.Stat(path, intent)` returns existence, type, size, permission bits and UTC modification time. It inspects symlinks themselves, including broken symlinks. Missing paths return `Exists=false`; other filesystem errors remain errors.
+
+`sdk.CopyFile(path, destination, intent)` copies a regular file, including binary contents, preserving permission bits and creating parent directories. It refuses existing destinations and records checkpoint/file-change information. It does not copy directory trees or preserve ownership and timestamps. `sdk.MoveFile` aliases the existing `sdk.RenameFile`; both use the existing rename operation and refuse existing destinations. Cross-filesystem moves are not supported. `sdk.DeleteFile` already removes a file; it does not recursively delete directories. Discover all signatures through `searchTools`.
+
 ## Subagent roles
 
 When `[[roles.subagent]]` is configured in `config.toml`, the primary agent can delegate nested runs to cheaper models:
@@ -88,7 +98,7 @@ When `[[roles.subagent]]` is configured in `config.toml`, the primary agent can 
 
 Role rows are validated on **config load and save**: provider must exist in `[providers]`, the provider API must be reachable, and the model id must appear in that provider’s model list (`ListModelsForProviderAll`, same path as `/models`). Runtime `subagent` calls also require `roleProvider` + `roleModel` to match a configured pool row (`listSubAgents`). Invalid pairs are rejected with a hint to call `listSubAgents`. Resume and deferred nested spawns restore `role_provider` / `role_model` from the subsession or pending spawn payload when omitted.
 
-Config schema: [`config.Roles`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4107361d605eaaa03e097a23df4bf5ab9b4beb35/internal/config/roles.go). Manual table model: [`internal/roles/table.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4107361d605eaaa03e097a23df4bf5ab9b4beb35/internal/roles/table.go).
+Config schema: [`config.Roles`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/config/roles.go). Manual table model: [`internal/roles/table.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/roles/table.go).
 
 ## `editFile` semantics (build)
 
@@ -116,7 +126,7 @@ Cursor `Grep`, `Glob`, and `SemanticSearch` map to `find` via the sidecar bridge
 
 ## Router flow
 
-Legacy XML invocations (when `[tools].legacy` is enabled) are parsed by [`internal/tooling/legacy_xml.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4107361d605eaaa03e097a23df4bf5ab9b4beb35/internal/tooling/legacy_xml.go) and [`legacy_stream.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4107361d605eaaa03e097a23df4bf5ab9b4beb35/internal/tooling/legacy_stream.go); tool names are validated against the active native + MCP tool set before execution.
+Legacy XML invocations (when `[tools].legacy` is enabled) are parsed by [`internal/tooling/legacy_xml.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/tooling/legacy_xml.go) and [`legacy_stream.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/tooling/legacy_stream.go); tool names are validated against the active native + MCP tool set before execution.
 
 | Config | Request carries API tool schemas | Parser accepts |
 |--------|----------------------------------|----------------|
@@ -140,7 +150,7 @@ flowchart TD
 
 ## `toolenv`
 
-Passed into every native tool via [`tools.Exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4107361d605eaaa03e097a23df4bf5ab9b4beb35/internal/agent/tools/exec.go). The struct is defined in [`internal/agent/toolenv/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4107361d605eaaa03e097a23df4bf5ab9b4beb35/internal/agent/toolenv/env.go) and re-exported as `tools.Env` in [`tools/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4107361d605eaaa03e097a23df4bf5ab9b4beb35/internal/agent/tools/env.go). Runtime builds it per invocation in [`Runtime.toolEnv(inv)`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4107361d605eaaa03e097a23df4bf5ab9b4beb35/internal/agent/runtime/exec.go), including the invocation's checkpoint sequence so concurrent edits remain associated with the right tool call.
+Passed into every native tool via [`tools.Exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/tools/exec.go). The struct is defined in [`internal/agent/toolenv/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/toolenv/env.go) and re-exported as `tools.Env` in [`tools/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/tools/env.go). Runtime builds it per invocation in [`Runtime.toolEnv(inv)`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/runtime/exec.go), including the invocation's checkpoint sequence so concurrent edits remain associated with the right tool call.
 
 | Field | Purpose |
 |-------|---------|
@@ -163,8 +173,8 @@ To add a new callback: extend `toolenv.Env`, wire it in `runtime/exec.go`, use i
 
 ## Related code
 
-- [`internal/agent/tools/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4107361d605eaaa03e097a23df4bf5ab9b4beb35/internal/agent/tools/exec.go)
-- [`internal/agent/runtime/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4107361d605eaaa03e097a23df4bf5ab9b4beb35/internal/agent/runtime/exec.go)
+- [`internal/agent/tools/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/tools/exec.go)
+- [`internal/agent/runtime/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/runtime/exec.go)
 
 ## See also
 
