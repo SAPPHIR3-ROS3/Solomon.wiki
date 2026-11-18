@@ -18,7 +18,7 @@ Built-in OpenAI function tools implemented in Go (plan and build sets), plus rou
 | `deep_research.go`, `research_status.go` | Background deep research and job status |
 | `docs_retrieval.go` | Embedded docs BM25 search (`docsRetrieval`) |
 | `exec.go` | `Exec`, `resolveToolInvocation`, dispatch |
-| `env.go` | Type alias to [`internal/agent/toolenv/Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/toolenv/env.go) |
+| `env.go` | Type alias to [`internal/agent/toolenv/Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/agent/toolenv/env.go) |
 | `internal/agent/toolenv/` | Canonical `Env` definition (avoids import cycles) |
 | `dump_*.go` | Text descriptions for system prompt |
 | `internal/tooling/parse.go`, `reflect.go` | Invocation parse and reflection |
@@ -63,7 +63,7 @@ Attachments bypass textual tool-output truncation and are saved as byte snapshot
 | `resume` | Omitted | Existing `subchatId` to continue instead of creating a new session |
 | `run_in_background` | `false` | `false` waits for output; `true` returns `subchatId` and `status=running` immediately |
 | `interrupt` | `false` | Requires `resume`; cancels the active resumed run before applying the new task |
-| `reasoningEffort` | `subagent_reasoning_effort` | Per-run override: `none`, `low`, `medium`, `high`, `xhigh` (extra high), or `max` |
+| `reasoningEffort` | `subagent_reasoning_effort` | Per-run override (set the default with `/reasoning subagent` followed by a level): `none`, `low`, `medium`, `high`, `xhigh` (extra high), or `max` |
 | `roleProvider`, `roleModel` | Omitted | Select a configured `[[roles.subagent]]` provider/model pair; both are required together |
 
 The tool returns `{ok, output, subchatId, status}` on success. Synchronous runs normally finish with `status=done` and include `output`; background runs return immediately with `status=running`. Timeout, cancellation, and recoverable nested errors persist the partial transcript with `status=paused` where possible. `subagent` is not exposed through `searchTools` and cannot be invoked from an `orchestrate` script.
@@ -98,7 +98,7 @@ When `[[roles.subagent]]` is configured in `config.toml`, the primary agent can 
 
 Role rows are validated on **config load and save**: provider must exist in `[providers]`, the provider API must be reachable, and the model id must appear in that provider’s model list (`ListModelsForProviderAll`, same path as `/models`). Runtime `subagent` calls also require `roleProvider` + `roleModel` to match a configured pool row (`listSubAgents`). Invalid pairs are rejected with a hint to call `listSubAgents`. Resume and deferred nested spawns restore `role_provider` / `role_model` from the subsession or pending spawn payload when omitted.
 
-Config schema: [`config.Roles`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/config/roles.go). Manual table model: [`internal/roles/table.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/roles/table.go).
+Config schema: [`config.Roles`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/config/roles.go). Manual table model: [`internal/roles/table.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/roles/table.go).
 
 ## `editFile` semantics (build)
 
@@ -126,7 +126,7 @@ Cursor `Grep`, `Glob`, and `SemanticSearch` map to `find` via the sidecar bridge
 
 ## Router flow
 
-Legacy XML invocations (when `[tools].legacy` is enabled) are parsed by [`internal/tooling/legacy_xml.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/tooling/legacy_xml.go) and [`legacy_stream.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/tooling/legacy_stream.go); tool names are validated against the active native + MCP tool set before execution.
+Legacy XML invocations (when `[tools].legacy` is enabled) are parsed by [`internal/tooling/legacy_xml.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/tooling/legacy_xml.go) and [`legacy_stream.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/tooling/legacy_stream.go); tool names are validated against the active native + MCP tool set before execution.
 
 | Config | Request carries API tool schemas | Parser accepts |
 |--------|----------------------------------|----------------|
@@ -150,7 +150,7 @@ flowchart TD
 
 ## `toolenv`
 
-Passed into every native tool via [`tools.Exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/tools/exec.go). The struct is defined in [`internal/agent/toolenv/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/toolenv/env.go) and re-exported as `tools.Env` in [`tools/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/tools/env.go). Runtime builds it per invocation in [`Runtime.toolEnv(inv)`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/runtime/exec.go), including the invocation's checkpoint sequence so concurrent edits remain associated with the right tool call.
+Passed into every native tool via [`tools.Exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/agent/tools/exec.go). The struct is defined in [`internal/agent/toolenv/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/agent/toolenv/env.go) and re-exported as `tools.Env` in [`tools/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/agent/tools/env.go). Runtime builds it per invocation in [`Runtime.toolEnv(inv)`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/agent/runtime/exec.go), including the invocation's checkpoint sequence so concurrent edits remain associated with the right tool call.
 
 | Field | Purpose |
 |-------|---------|
@@ -173,8 +173,8 @@ To add a new callback: extend `toolenv.Env`, wire it in `runtime/exec.go`, use i
 
 ## Related code
 
-- [`internal/agent/tools/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/tools/exec.go)
-- [`internal/agent/runtime/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/runtime/exec.go)
+- [`internal/agent/tools/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/agent/tools/exec.go)
+- [`internal/agent/runtime/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/agent/runtime/exec.go)
 
 ## See also
 

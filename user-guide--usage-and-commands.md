@@ -32,10 +32,10 @@ In the web and desktop GUI, type `/` at the start of a message for command and i
 
 ## Features
 
-- Interactive readline REPL plus one-shot runs: [`exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/cmd/solomon/main.go), [`temp exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/cmd/solomon/main.go)
-- Configuration and state under `~/.solomon`: [`config.toml`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/paths/paths.go), `mcp.json`, `projects/`, `exported/`, `logs/`, `skills.json`, project-scoped dirs
-- First-run or incomplete LLM setup via [`RunInitialSetup`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/config/onboard_setup.go); re-run with `/onboard` ([`RunOnboardWizard`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/config/onboard.go))
-- **Working directory ↔ project**: stable id from cwd; chats and skills partitioned per tree ([`project.Resolve`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/project/project.go))
+- Interactive readline REPL plus one-shot runs: [`exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/cmd/solomon/main.go), [`temp exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/cmd/solomon/main.go)
+- Configuration and state under `~/.solomon`: [`config.toml`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/paths/paths.go), `mcp.json`, `projects/`, `exported/`, `logs/`, `skills.json`, project-scoped dirs
+- First-run or incomplete LLM setup via [`RunInitialSetup`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/config/onboard_setup.go); re-run with `/onboard` ([`RunOnboardWizard`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/config/onboard.go))
+- **Working directory ↔ project**: stable id from cwd; chats and skills partitioned per tree ([`project.Resolve`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/project/project.go))
 - **Skills**: `solomon add` / `solomon remove`; `/skills`, `/add`, dynamic skill slashes, and forced `/skill:<name> [request]` in-session (authoritative list: `/help`)
 - **Project instructions**: `AGENTS.md` (and fallbacks) plus numbered custom rules injected into the system prompt — see [Project instructions](user-guide--project-instructions)
 - **MCP clients**: optional `mcp.json`; discovered tools exposed to the model as remote tools
@@ -57,7 +57,7 @@ In the web and desktop GUI, type `/` at the start of a message for command and i
 | Skill remove | `solomon remove skill <name>` |
 | Local server | `solomon server start\|status\|stop\|restart\|logs` |
 
-Exact usage strings: [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/cmd/solomon/main.go).
+Exact usage strings: [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/cmd/solomon/main.go).
 
 ## Local server
 
@@ -149,7 +149,7 @@ Stdout is JSON-only in machine mode; diagnostics go to stderr. Example workflow:
 
 ## Slash commands
 
-In the REPL, type `/help` for the authoritative sorted catalogue ([`commands.Registry`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/commands/help.go)).
+In the REPL, type `/help` for the authoritative sorted catalogue ([`commands.Registry`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/agent/commands/help.go)).
 
 **Tab completion:** press Tab after `/` to complete command names (built-ins and installed skills) and many first arguments (e.g. `/log`, `/reasoning`, `/add`, `/remove`, `/resume`, `/goto`). On shell input (`!command` or plain lines when shell-first is on), Tab completes PATH command names (including after `|`, `||`, `&&`, `;`), `go` subcommands after `go`, and file paths under the project workspace. There is no completion for `!/…` (treated as shell text, not slash). Details: [Terminal setup — Tab completion](user-guide--terminal-setup). Disable with `SOLOMON_NO_COMPLETE=1`.
 
@@ -178,6 +178,7 @@ Highlights:
 | `/mcp`, `/integrations` | List MCP servers; Cursor sidecar health and URL |
 | `/cursortools` | Confirm deprecated Cursor native tools stay off — only after `/connect` → Cursor API |
 | `/reasoning`, `/thinking` | Main-chat reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`/Extra high, `max`); streamed reasoning preview |
+| `/reasoning subagent [level\|reset]` | Show the subagent default, save a level (e.g. `high`), or restore the built-in default (`none`). `sub` is an alias. |
 | `/agents` | Show the global active-agent tree and control project subagents |
 | `/log`, `/stats`, `/max_response`, `/timeout` | Log verbosity; token footer; output cap; subagent minutes |
 | `/name`, `/language` | User name and reply language in system prompt (saved) |
@@ -268,7 +269,7 @@ Solomon always prints the **absolute path** of the written file. When the defaul
 - Full readable transcript: user and assistant text, reasoning (blockquote), tool call/result lines, checkpoint tags — no ANSI colors
 - Image placeholders (`[img-N]`) preserved in the body; a trailing `## Images` section maps each placeholder to `data:image/…;base64,…`
 
-Implementation: [`export.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/commands/export.go), [`export_transcript.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/agent/commands/export_transcript.go). Config: [Configuration — `[export]`](configuration.md#export-chat-markdown-exports).
+Implementation: [`export.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/agent/commands/export.go), [`export_transcript.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/agent/commands/export_transcript.go). Config: [Configuration — `[export]`](configuration.md#export-chat-markdown-exports).
 
 ### `/btw` side questions
 

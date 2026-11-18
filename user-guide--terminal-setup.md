@@ -67,7 +67,7 @@ Local visual media output uses fractional blocks with RGB or 256-color ANSI. See
 
 ## Colors
 
-Styling is handled by [`internal/termcolor`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/internal/termcolor) on top of [lipgloss](https://github.com/charmbracelet/lipgloss) and [termenv](https://github.com/muesli/termenv). The palette is fixed for **dark** backgrounds; there is no light-theme mode.
+Styling is handled by [`internal/termcolor`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/fea1d3ecf05526ca8cf953ef024b512af095ba5d/internal/termcolor) on top of [lipgloss](https://github.com/charmbracelet/lipgloss) and [termenv](https://github.com/muesli/termenv). The palette is fixed for **dark** backgrounds; there is no light-theme mode.
 
 ### When output is plain (no ANSI colors)
 
@@ -125,7 +125,7 @@ On **Windows**, prefer **Windows Terminal** (`WT_SESSION`) for reliable input; l
 
 1. `/mo` + Tab → completes toward `/models`.
 2. Double Tab on a partial `/` command shows a candidate list.
-3. `/reasoning l` + Tab → completes toward `low`.
+3. `/reasoning l` + Tab → completes toward `low`. `/reasoning su` completes to `subagent`; `/reasoning subagent re` completes to `reset`.
 4. `!go te` + Tab → completes toward `test`.
 5. `!g` + Tab → offers PATH matches (e.g. `go`, `git` when on PATH).
 6. Buffer containing `[img-1]` + Tab does not corrupt the tag display.

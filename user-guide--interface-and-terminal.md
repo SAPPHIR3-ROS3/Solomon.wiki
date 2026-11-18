@@ -19,7 +19,8 @@ Solomon espone alcune funzioni nella GUI e altre nel terminale. Questa pagina in
 | Creare una chat | GUI | Condivisa | New chat; `/new` |
 | Selezionare provider e modello | GUI | Condivisa | Model picker; `/models` |
 | Collegare un provider | Prevista | Terminale | `/connect`, `/onboard` o `config.toml` |
-| Cambiare reasoning | GUI | Condivisa | Controllo reasoning nella Home; `/reasoning` |
+| Cambiare reasoning della chat principale | GUI | Condivisa | Controllo reasoning nella Home; `/reasoning` |
+| Cambiare reasoning predefinito dei subagent | Prevista | Terminale | `/reasoning subagent high`; `/reasoning subagent reset` ripristina il default |
 | Attivare fast mode | Prevista | Terminale | `/fast` |
 | Cambiare lingua delle risposte | Prevista | Terminale | `/language` |
 | Mostrare reasoning e statistiche | GUI | Terminale | Transcript delle chat persistite; `/thinking`, `/stats` |
@@ -61,7 +62,7 @@ Il pulsante della GUI compare solo quando la release pubblicata supera la versio
 
 ## Transcript osservabile nella GUI
 
-La GUI usa una superficie di transcript condivisa per le chat reali. Il renderer è in [`gui/src/chat/ChatView.tsx`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/468d6754da0438aeb9b5cb1bdd8fc9f83bd9e2f8/gui/src/chat/ChatView.tsx) e riceve i messaggi e gli eventi streaming dal client collegato al daemon.
+La GUI usa una superficie di transcript condivisa per le chat reali. Il renderer è in [`gui/src/chat/ChatView.tsx`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fea1d3ecf05526ca8cf953ef024b512af095ba5d/gui/src/chat/ChatView.tsx) e riceve i messaggi e gli eventi streaming dal client collegato al daemon.
 
 La superficie mostra:
 
