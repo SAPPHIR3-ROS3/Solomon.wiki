@@ -98,13 +98,13 @@ flowchart TB
   commands --> cfg
 ```
 
-**Shape:** [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/cmd/solomon/main.go) loads config, resolves the project, builds `agentruntime.Runtime`, calls `InitMCP`, then `Run` (REPL) or `RunPromptOnce`. Runtime owns readline, slash bridge, chat turns, and session writes.
+**Shape:** [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/cmd/solomon/main.go) loads config, resolves the project, builds `agentruntime.Runtime`, calls `InitMCP`, then `Run` (REPL) or `RunPromptOnce`. Runtime owns readline, slash bridge, chat turns, and session writes.
 
 ## Extension points
 
 | Area | Hook |
 |------|------|
-| Slash commands | Register in [`commands/builtin_slash.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/commands/builtin_slash.go) |
+| Slash commands | Register in [`commands/builtin_slash.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/commands/builtin_slash.go) |
 | Native tools | Add in `internal/agent/tools/` and wire in `params.go` / `exec.go` |
 | MCP tools | Configure `mcp.json`; catalog exposes `MCP.<server>.<tool>` names for `searchTools`/`orchestrate` |
 | Skills | `solomon add`, registry in `internal/skills/` |
@@ -114,8 +114,8 @@ flowchart TB
 
 ## Related code
 
-- [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/cmd/solomon/main.go)
-- [`internal/agent/runtime/core.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/runtime/core.go)
+- [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/cmd/solomon/main.go)
+- [`internal/agent/runtime/core.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/runtime/core.go)
 
 ## See also
 

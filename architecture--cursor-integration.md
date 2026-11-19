@@ -8,7 +8,7 @@ This page documents the **Cursor API** provider: Solomon talks to a local **Node
 
 User setup (TOML, `/connect`, `/integrations`, `/cursortools`): [Configuration — Cursor API integration](user-guide--configuration#cursor-integration-tool-execution).
 
-Proxy requirements and policy tables: [`CURSOR-PROXY-FIX.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/CURSOR-PROXY-FIX.md).
+Proxy requirements and policy tables: [`CURSOR-PROXY-FIX.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/CURSOR-PROXY-FIX.md).
 
 ## Mental model
 
@@ -51,7 +51,7 @@ sequenceDiagram
   end
 ```
 
-Sidecar startup: [`manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/manager.go) spawns `node dist/index.js` with env from config. Runtime ensures sidecar via [`cursor_sidecar.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/runtime/cursor_sidecar.go) → [`agent/runtime.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/agent/runtime.go).
+Sidecar startup: [`manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/manager.go) spawns `node dist/index.js` with env from config. Runtime ensures sidecar via [`cursor_sidecar.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/runtime/cursor_sidecar.go) → [`agent/runtime.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/agent/runtime.go).
 
 ## Operating modes
 
@@ -61,7 +61,7 @@ Sidecar startup: [`manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2e
 
 `[tools].cursor_internal_tools` is **deprecated**: config load/save normalizes it to `false`, `CursorInternalToolsEnabled()` always returns `false`, and `/cursortools on` is rejected. Solomon never sets `CURSOR_API_ALLOW_INTERNAL_TOOLS=true` on the sidecar.
 
-Use **`/cursortools off`** (or bare `/cursortools`) to confirm the setting and restart the sidecar. Implementation: [`thinking.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/commands/thinking.go) (`CursorTools`). Inspect status: `/integrations` ([`integrations_slash.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/commands/integrations_slash.go)).
+Use **`/cursortools off`** (or bare `/cursortools`) to confirm the setting and restart the sidecar. Implementation: [`thinking.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/commands/thinking.go) (`CursorTools`). Inspect status: `/integrations` ([`integrations_slash.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/commands/integrations_slash.go)).
 
 ## Orchestrate-first proxy (default)
 
@@ -71,18 +71,18 @@ Use **`/cursortools off`** (or bare `/cursortools`) to confirm the setting and r
 
 | Layer | Role |
 |-------|------|
-| Go system prompt | [`agent.tmpl`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/prompt/templates/agent.tmpl) `ExternalToolBridge` — lists native entry tools, blocks Cursor built-ins |
-| Sidecar harness | [`harness-clauses.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/prompts/harness-clauses.txt), [`harness-prompt.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/harness-prompt.ts) — orchestrate-first workflow; Solomon tools are real registered tools |
-| OpenAI `tools[]` on request | Converted to SDK `customTools` via [`custom-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/custom-tools.ts) (`openAIToolsToMcpTools`) |
+| Go system prompt | [`agent.tmpl`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/prompt/templates/agent.tmpl) `ExternalToolBridge` — lists native entry tools, blocks Cursor built-ins |
+| Sidecar harness | [`harness-clauses.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/prompts/harness-clauses.txt), [`harness-prompt.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/harness-prompt.ts) — orchestrate-first workflow; Solomon tools are real registered tools |
+| OpenAI `tools[]` on request | Converted to SDK `customTools` via [`custom-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/custom-tools.ts) (`openAIToolsToMcpTools`) |
 | Model invocation | Composer calls registered tool names (`orchestrate`, `searchTools`, …) as native `tool_calls` or MCP `custom-user-tools` |
-| Prehook / bridge | [`stream-events.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/helpers/stream-events.ts) intercepts `solomon` and `custom-user-tools` MCP calls → `forceStopRun` → OpenAI `tool_calls` to Go; stub `execute` in Node must not run workspace work |
-| Fallback wire | `<tool_calls>` XML still parsed by [`openai-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/openai-tools.ts) when the model emits text blocks |
+| Prehook / bridge | [`stream-events.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/helpers/stream-events.ts) intercepts `solomon` and `custom-user-tools` MCP calls → `forceStopRun` → OpenAI `tool_calls` to Go; stub `execute` in Node must not run workspace work |
+| Fallback wire | `<tool_calls>` XML still parsed by [`openai-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/openai-tools.ts) when the model emits text blocks |
 
-`Agent.create` in [`cursor-agent.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/cursor-agent.ts) registers `local.customTools` from the request `tools[]`. Execution always happens in Go (`tools.Exec` on `ProjRoot`), not in the sidecar process.
+`Agent.create` in [`cursor-agent.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/cursor-agent.ts) registers `local.customTools` from the request `tools[]`. Execution always happens in Go (`tools.Exec` on `ProjRoot`), not in the sidecar process.
 
 ### Policy gate
 
-Central module: [`tool-policy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/tool-policy.ts). Applied on stream and non-stream paths ([`chat/stream.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/stream.ts), [`chat/nonstream.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/nonstream.ts)) via [`finalizeTurnToolResults`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/turn.ts).
+Central module: [`tool-policy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/tool-policy.ts). Applied on stream and non-stream paths ([`chat/stream.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/stream.ts), [`chat/nonstream.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/nonstream.ts)) via [`finalizeTurnToolResults`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/turn.ts).
 
 | Class | Examples | Sidecar action |
 |-------|----------|----------------|
@@ -90,23 +90,23 @@ Central module: [`tool-policy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob
 | **Block — redirect** | `Read`, `StrReplace`, `Shell`, `Grep`, `Task`, `WebFetch`, deferred `mcp:editFile`, … | `solomon_proxy_correction` → `searchTools` + `orchestrate`; **no** bridge to `readFile`/`editFile`/`shell` |
 | **Hard deny** | `AskQuestion`, `browser_*`, `mcp:external`, `GenerateImage`, `Await`, `ApplyPatch` | Deny with class-specific correction; no host execution |
 
-Full mapping tables: [`CURSOR-PROXY-FIX.md` §3](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/CURSOR-PROXY-FIX.md#tool-policy). Matrix tests: [`policy-matrix.test.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/test/policy-matrix.test.ts).
+Full mapping tables: [`CURSOR-PROXY-FIX.md` §3](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/CURSOR-PROXY-FIX.md#tool-policy). Matrix tests: [`policy-matrix.test.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/test/policy-matrix.test.ts).
 
 ### Run control
 
-On bridged native invocation or a covered policy-blocked tool, the sidecar calls **`forceStopRun`** to request SDK cancellation and exits the shared stream loop ([`stream-loop.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/helpers/stream-loop.ts), [`run-control.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/run-control.ts)). Cancellation is conditional on SDK support and errors are swallowed. Sandbox startup can fall back to an unsandboxed agent; SDK non-execution in those paths remains to be verified under PRD task 2.20.
+On bridged native invocation or a covered policy-blocked tool, the sidecar calls **`forceStopRun`** to request SDK cancellation and exits the shared stream loop ([`stream-loop.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/helpers/stream-loop.ts), [`run-control.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/run-control.ts)). Cancellation is conditional on SDK support and errors are swallowed. Sandbox startup can fall back to an unsandboxed agent; SDK non-execution in those paths remains to be verified under PRD task 2.20.
 
-Correction copy (orchestrate-first, names `searchTools`, `orchestrate`, `searchSkill`, `loadSkill`): [`proxy-correction.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/helpers/proxy-correction.ts). Go-side policy mirror: [`tool_print.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/runtime/tool_print.go); mode-aware fallback and display: [`cursor_proxy_corrections.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/runtime/cursor_proxy_corrections.go).
+Correction copy (orchestrate-first, names `searchTools`, `orchestrate`, `searchSkill`, `loadSkill`): [`proxy-correction.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/helpers/proxy-correction.ts). Go-side policy mirror: [`tool_print.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/runtime/tool_print.go); mode-aware fallback and display: [`cursor_proxy_corrections.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/runtime/cursor_proxy_corrections.go).
 
 Corrections retain the full request tool surface to identify agent/chat mode while honoring the restricted catalog imposed by `tool_choice` for recovery suggestions. Shared detection also covers single-tool chat catalogs. Chat recovery never recommends agent workspace entry points; `switchMode` and native web tools are suggested only when callable in the current request.
 
 ### Proxy correction circuit breaker
 
-If Composer emits **more than three consecutive proxy corrections** in one user turn (blocked Cursor built-in with no successful native tool invocation in between), the Go turn loop stops retrying and prints a system bailout message ([`turnloop/loop.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/runtime/turnloop/loop.go)). This prevents infinite correction loops while keeping the REPL usable.
+If Composer emits **more than three consecutive proxy corrections** in one user turn (blocked Cursor built-in with no successful native tool invocation in between), the Go turn loop stops retrying and prints a system bailout message ([`turnloop/loop.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/runtime/turnloop/loop.go)). This prevents infinite correction loops while keeping the REPL usable.
 
 ## HTTP API (sidecar)
 
-Base URL: `http://127.0.0.1:8766/v1/` (port from [`DefaultPort`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/pathresolver.go), overridable via env).
+Base URL: `http://127.0.0.1:8766/v1/` (port from [`DefaultPort`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/pathresolver.go), overridable via env).
 
 | Method | Path | Role |
 |--------|------|------|
@@ -115,11 +115,11 @@ Base URL: `http://127.0.0.1:8766/v1/` (port from [`DefaultPort`](https://github.
 | `GET` | `/v1/models?all=1` | Full model list |
 | `POST` | `/v1/chat/completions`, `/chat/completions` | Chat completion proxy |
 
-Implementation: [`server.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/server.ts). Request limits: body 8 MiB, 256 messages, 64 tools (see server constants).
+Implementation: [`server.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/server.ts). Request limits: body 8 MiB, 256 messages, 64 tools (see server constants).
 
 ### Sidecar environment
 
-Set by Go when starting the process ([`manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/manager.go)):
+Set by Go when starting the process ([`manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/manager.go)):
 
 | Variable | Role |
 |----------|------|
@@ -134,74 +134,74 @@ Optional overrides:
 | Variable | Role |
 |----------|------|
 | `SOLOMON_NODE` | Path to `node` binary |
-| `SOLOMON_CURSOR_API_ROOT` | Override install dir ([`pathresolver.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/pathresolver.go)) |
+| `SOLOMON_CURSOR_API_ROOT` | Override install dir ([`pathresolver.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/pathresolver.go)) |
 
 Logs: `~/.solomon/logs/cursor-sidecar.log` (stdout/stderr from the sidecar process).
 
 ### Observability
 
-[`proxy-observability.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/proxy-observability.ts) records per-turn counters (native bridged vs blocked by policy class, correction streaks, deferred-direct blocks). With Solomon-managed sidecar startup, structured `proxy_turn` / `proxy_correction_loop` JSON lines are written to `cursor-sidecar.log` automatically. Disable only by running the sidecar outside Solomon without `CURSOR_API_PROXY_OBS`.
+[`proxy-observability.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/proxy-observability.ts) records per-turn counters (native bridged vs blocked by policy class, correction streaks, deferred-direct blocks). With Solomon-managed sidecar startup, structured `proxy_turn` / `proxy_correction_loop` JSON lines are written to `cursor-sidecar.log` automatically. Disable only by running the sidecar outside Solomon without `CURSOR_API_PROXY_OBS`.
 
 ## Install and lifecycle
 
 | Step | Where |
 |------|------|
-| Embed + extract bundle | [`bootstrap.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/bootstrap.go), [`embed.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/embed.go) |
+| Embed + extract bundle | [`bootstrap.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/bootstrap.go), [`embed.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/embed.go) |
 | Install dir | `~/.solomon/integrations/cursor/` (`dist/index.js`, `node_modules/@cursor/sdk`) |
 | First use / missing SDK | `Bootstrap` runs `npm` prod deps |
-| Process manager | [`manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/manager.go) — singleton, health poll, restart on key change |
+| Process manager | [`manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/manager.go) — singleton, health poll, restart on key change |
 | Build from source | `npm --prefix integrations/cursor run build` then `go run scripts/cursor_bundler.go bundle` (CI / `make build`) |
 
-Entry: [`integrations/cursor/src/index.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/index.ts).
+Entry: [`integrations/cursor/src/index.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/index.ts).
 
 ## Go package map
 
 | File | Role |
 |------|------|
-| [`pathresolver.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/pathresolver.go) | Install dir, default base URL, entry script path |
-| [`bootstrap.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/bootstrap.go) | Extract embedded bundle, npm deps |
-| [`manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/manager.go) | Start/stop sidecar, health, `ProxyStatus` |
-| [`sidecar_async.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/sidecar_async.go) | Async kick/wait when Cursor API provider active |
-| [`ensure_configured.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/ensure_configured.go) | Wait for sidecar if configured |
-| [`agent/runtime.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/agent/runtime.go) | `EnsureSidecar` from runtime |
-| [`models.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/models.go) | Model list via sidecar HTTP |
+| [`pathresolver.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/pathresolver.go) | Install dir, default base URL, entry script path |
+| [`bootstrap.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/bootstrap.go) | Extract embedded bundle, npm deps |
+| [`manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/manager.go) | Start/stop sidecar, health, `ProxyStatus` |
+| [`sidecar_async.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/sidecar_async.go) | Async kick/wait when Cursor API provider active |
+| [`ensure_configured.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/ensure_configured.go) | Wait for sidecar if configured |
+| [`agent/runtime.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/agent/runtime.go) | `EnsureSidecar` from runtime |
+| [`models.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/models.go) | Model list via sidecar HTTP |
 
-Runtime display when native tools enabled: [`cursor_native_display.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/runtime/cursor_native_display.go).
+Runtime display when native tools enabled: [`cursor_native_display.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/runtime/cursor_native_display.go).
 
 ## Node package map
 
 | File | Role |
 |------|------|
-| [`server.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/server.ts) | HTTP router, request validation |
-| [`chat/index.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/index.ts) | Chat completions entry |
-| [`chat/stream.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/stream.ts) | Streaming completion path |
-| [`chat/nonstream.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/nonstream.ts) | Non-streaming completion path |
-| [`chat/turn.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/turn.ts) | Turn finalization, proxy correction resolution |
-| [`chat/helpers/stream-loop.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/helpers/stream-loop.ts) | SDK stream drain, `forceStopRun` |
-| [`chat/helpers/stream-events.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/helpers/stream-events.ts) | Per-event policy enforcement |
-| [`chat/helpers/proxy-correction.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/helpers/proxy-correction.ts) | `solomon_proxy_correction` text |
-| [`tool-policy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/tool-policy.ts) | Block / redirect / hard-deny policy |
-| [`proxy-observability.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/proxy-observability.ts) | Turn counters and optional JSON logs |
-| [`bridge/invocation.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/bridge/invocation.ts) | Native tool bridging |
-| [`legacy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/legacy.ts) | Re-exports bridge + legacy alias map |
-| [`legacy-normalize.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/legacy-normalize.ts) | Argument normalization (legacy paths) |
-| [`openai-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/openai-tools.ts) | OpenAI `tool_calls` SSE, XML parsing, `openAIToolsToMcpTools` |
-| [`custom-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/custom-tools.ts) | OpenAI tools → SDK `customTools`; Node `execute` stub (Go owns work) |
-| [`openai-sse.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/openai-sse.ts) | SSE chunks |
-| [`cursor-agent.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/cursor-agent.ts) | SDK agent create (sandbox, harness) |
-| [`cursor-native-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/cursor-native-tools.ts) | `solomon_cursor_tool_event` chunks |
-| [`harness-prompt.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/harness-prompt.ts) | Orchestrate-first harness clauses |
-| [`run-control.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/run-control.ts) | Abort, usage, `forceStopRun` |
+| [`server.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/server.ts) | HTTP router, request validation |
+| [`chat/index.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/index.ts) | Chat completions entry |
+| [`chat/stream.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/stream.ts) | Streaming completion path |
+| [`chat/nonstream.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/nonstream.ts) | Non-streaming completion path |
+| [`chat/turn.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/turn.ts) | Turn finalization, proxy correction resolution |
+| [`chat/helpers/stream-loop.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/helpers/stream-loop.ts) | SDK stream drain, `forceStopRun` |
+| [`chat/helpers/stream-events.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/helpers/stream-events.ts) | Per-event policy enforcement |
+| [`chat/helpers/proxy-correction.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/helpers/proxy-correction.ts) | `solomon_proxy_correction` text |
+| [`tool-policy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/tool-policy.ts) | Block / redirect / hard-deny policy |
+| [`proxy-observability.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/proxy-observability.ts) | Turn counters and optional JSON logs |
+| [`bridge/invocation.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/bridge/invocation.ts) | Native tool bridging |
+| [`legacy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/legacy.ts) | Re-exports bridge + legacy alias map |
+| [`legacy-normalize.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/legacy-normalize.ts) | Argument normalization (legacy paths) |
+| [`openai-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/openai-tools.ts) | OpenAI `tool_calls` SSE, XML parsing, `openAIToolsToMcpTools` |
+| [`custom-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/custom-tools.ts) | OpenAI tools → SDK `customTools`; Node `execute` stub (Go owns work) |
+| [`openai-sse.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/openai-sse.ts) | SSE chunks |
+| [`cursor-agent.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/cursor-agent.ts) | SDK agent create (sandbox, harness) |
+| [`cursor-native-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/cursor-native-tools.ts) | `solomon_cursor_tool_event` chunks |
+| [`harness-prompt.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/harness-prompt.ts) | Orchestrate-first harness clauses |
+| [`run-control.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/run-control.ts) | Abort, usage, `forceStopRun` |
 
 ## Legacy alias map
 
-[`tool-policy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/tool-policy.ts) `CURSOR_NATIVE_ALIASES` (also re-exported by [`legacy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/legacy.ts)) documents how Cursor names *would* map to Solomon deferred tools. Under orchestrate-first policy, **redirect-class Cursor tools are not bridged** — the map drives correction hints and tests, not transparent `Read` → `readFile` handoff.
+[`tool-policy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/tool-policy.ts) `CURSOR_NATIVE_ALIASES` (also re-exported by [`legacy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/legacy.ts)) documents how Cursor names *would* map to Solomon deferred tools. Under orchestrate-first policy, **redirect-class Cursor tools are not bridged** — the map drives correction hints and tests, not transparent `Read` → `readFile` handoff.
 
 Native MCP unwrap (`mcp` provider `solomon`): MCP tool calls are redirected to `searchTools` plus `orchestrate`; only Solomon native entry tools (e.g. `subagent`) pass through when allowed.
 
 ### Tool name bridge
 
-[`CURSOR_NATIVE_ALIASES`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/tool-policy.ts) maps Cursor search names (`Grep`, `Glob`, `SemanticSearch`, `rg`, and similar) to Solomon `find`, and directory aliases (`LS`, `ls`, `ListDir`, `list_dir`, `listDir`) to deferred `listDir`. Directory recovery uses `sdk.ListDir` inside `orchestrate`; direct native directory calls remain blocked. `SemanticSearch` uses regexp fallback today (no vector index). Under orchestrate-first policy, redirect-class Cursor tools are corrected toward `orchestrate` rather than bridged transparently; the alias map remains for correction hints and compatibility helpers; managed runtimes keep Cursor internal tools off.
+[`CURSOR_NATIVE_ALIASES`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/tool-policy.ts) maps Cursor search names (`Grep`, `Glob`, `SemanticSearch`, `rg`, and similar) to Solomon `find`, and directory aliases (`LS`, `ls`, `ListDir`, `list_dir`, `listDir`) to deferred `listDir`. Directory recovery uses `sdk.ListDir` inside `orchestrate`; direct native directory calls remain blocked. `SemanticSearch` uses regexp fallback today (no vector index). Under orchestrate-first policy, redirect-class Cursor tools are corrected toward `orchestrate` rather than bridged transparently; the alias map remains for correction hints and compatibility helpers; managed runtimes keep Cursor internal tools off.
 
 ## SSE extensions
 
@@ -210,12 +210,12 @@ Native MCP unwrap (`mcp` provider `solomon`): MCP tool calls are redirected to `
 | `solomon_proxy_correction` | Blocked Cursor / deferred-direct tool | Model retry guidance (orchestrate-first) |
 | `solomon_cursor_tool_event` | Deprecated (`cursor_internal_tools` removed) | Was REPL display when Cursor ran tools on disk |
 
-Native event shape: [`cursor-native-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/cursor-native-tools.ts) (`name`, `status`, `args`, `result`, `error`).
+Native event shape: [`cursor-native-tools.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/cursor-native-tools.ts) (`name`, `status`, `args`, `result`, `error`).
 
 ## Limits and caveats
 
 - Policy enforcement + `forceStopRun` is the primary execution gate; SDK sandbox is secondary when enabled.
-- Chat mode with the Cursor API provider is **Phase 3** — the current documented policy covers agent mode ([`CURSOR-PROXY-FIX.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/CURSOR-PROXY-FIX.md)).
+- Chat mode with the Cursor API provider is **Phase 3** — the current documented policy covers agent mode ([`CURSOR-PROXY-FIX.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/CURSOR-PROXY-FIX.md)).
 - Guarantees depend on sidecar + Cursor SDK versions (`@cursor/sdk` 1.0.20+ for `customTools`).
 - Requires **Node.js** when the Cursor API provider is enabled.
 - Manual check after upgrades: Composer should call registered Solomon tools by name; `Read`/`StrReplace` attempts should yield one correction then recovery via `orchestrate` / `searchTools`.
@@ -224,23 +224,23 @@ Native event shape: [`cursor-native-tools.ts`](https://github.com/SAPPHIR3-ROS3/
 
 | Symptom | Start here | Tests |
 |---------|------------|-------|
-| Sidecar won't start | [`manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/manager.go), [`bootstrap.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/integrations/cursor/bootstrap.go), `~/.solomon/logs/cursor-sidecar.log` | [`test/cursor_paths_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/test/cursor_paths_test.go) |
+| Sidecar won't start | [`manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/manager.go), [`bootstrap.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/integrations/cursor/bootstrap.go), `~/.solomon/logs/cursor-sidecar.log` | [`test/cursor_paths_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/test/cursor_paths_test.go) |
 | `/integrations` health fail | Port 8766, `CURSOR_API_KEY`, firewall | — |
-| Cursor tool ran on repo (policy bug) | [`tool-policy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/tool-policy.ts), `forceStopRun` in [`stream-loop.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/helpers/stream-loop.ts) | [`policy-matrix.test.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/test/policy-matrix.test.ts) |
-| Correction loop (>3 same class) | Inspect `proxy_correction_loop` / `proxy_turn` JSON in `cursor-sidecar.log`; Go bailout in [`turnloop/loop.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/runtime/turnloop/loop.go) | [`proxy-observability.test.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/test/proxy-observability.test.ts) |
-| Model still tries Read/StrReplace | [`harness-prompt.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/harness-prompt.ts), [`proxy-correction.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/src/chat/helpers/proxy-correction.ts), Go [`tool_print.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/runtime/tool_print.go) | [`openai-tools-mapping.test.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor/test/openai-tools-mapping.test.ts) |
-| No REPL display for native tools | [`cursor_native_display.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/agent/runtime/cursor_native_display.go) | [`test/cursor_native_display_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/test/cursor_native_display_test.go) |
-| Provider config / base URL | [`config`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/internal/config/config.go), `/connect` Cursor flow | [`test/config_provider_cursor_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/test/config_provider_cursor_test.go) |
+| Cursor tool ran on repo (policy bug) | [`tool-policy.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/tool-policy.ts), `forceStopRun` in [`stream-loop.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/helpers/stream-loop.ts) | [`policy-matrix.test.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/test/policy-matrix.test.ts) |
+| Correction loop (>3 same class) | Inspect `proxy_correction_loop` / `proxy_turn` JSON in `cursor-sidecar.log`; Go bailout in [`turnloop/loop.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/runtime/turnloop/loop.go) | [`proxy-observability.test.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/test/proxy-observability.test.ts) |
+| Model still tries Read/StrReplace | [`harness-prompt.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/harness-prompt.ts), [`proxy-correction.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/src/chat/helpers/proxy-correction.ts), Go [`tool_print.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/runtime/tool_print.go) | [`openai-tools-mapping.test.ts`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor/test/openai-tools-mapping.test.ts) |
+| No REPL display for native tools | [`cursor_native_display.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/runtime/cursor_native_display.go) | [`test/cursor_native_display_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/test/cursor_native_display_test.go) |
+| Provider config / base URL | [`config`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/config/config.go), `/connect` Cursor flow | [`test/config_provider_cursor_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/test/config_provider_cursor_test.go) |
 
 ## See also
 
-- [`CURSOR-PROXY-FIX.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2ea99ab9c76ec09905d8e725a30266a50fc68777/CURSOR-PROXY-FIX.md) — product requirements, policy tables, roadmap
+- [`CURSOR-PROXY-FIX.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/CURSOR-PROXY-FIX.md) — product requirements, policy tables, roadmap
 - [Cursor Sub direct Agent connection](architecture--llm-layer#cursor-sub-direct-agent-connection) — browser sign-in and native subscription backend
 - [Configuration — Cursor API integration](user-guide--configuration#cursor-integration-tool-execution)
 - [Native tools](architecture--native-tools)
 - [Runtime — orchestration](architecture--runtime-orchestration#cursor-integration-runtime-hooks)
 - [MCP integration](architecture--mcp-integration)
-- [`integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/2ea99ab9c76ec09905d8e725a30266a50fc68777/integrations/cursor)
+- [`integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/5c82da0705a8fc9b9574177bbeba868755b4101e/integrations/cursor)
 
 ## Verified sidecar reuse (health protocol v1)
 
