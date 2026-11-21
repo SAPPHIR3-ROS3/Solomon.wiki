@@ -85,7 +85,7 @@ After runtime construction (REPL path only):
 
 - default — `solomon` attaches to a daemon-owned PTY running `Runtime.Run`
 - `solomon tui [directory]` / `solomon attach [directory]` — explicit aliases for the same client
-- REPL `/temp` — ephemeral in-memory chat ([`commands.TempChat`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/agent/commands/resume.go))
+- REPL `/temp` — ephemeral in-memory chat ([`commands.TempChat`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/66c573f94b51f90c468828524a91b1c67b8962ff/internal/agent/commands/resume.go))
 
 ## Session construction at boot
 
@@ -98,9 +98,9 @@ After runtime construction (REPL path only):
 
 ## Related code
 
-- [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/cmd/solomon/main.go)
-- [`internal/config/config.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/config/config.go)
-- [`internal/project/project.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5c82da0705a8fc9b9574177bbeba868755b4101e/internal/project/project.go)
+- [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/66c573f94b51f90c468828524a91b1c67b8962ff/cmd/solomon/main.go)
+- [`internal/config/config.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/66c573f94b51f90c468828524a91b1c67b8962ff/internal/config/config.go)
+- [`internal/project/project.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/66c573f94b51f90c468828524a91b1c67b8962ff/internal/project/project.go)
 
 ## See also
 
