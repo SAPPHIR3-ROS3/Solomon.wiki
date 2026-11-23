@@ -80,6 +80,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/tooloutput/process/` | Cross-process temp cleanup coordination | [Supporting packages](architecture--supporting-packages) |
 | `internal/imagepreview/` | Fractional block image rendering | [Image previews](user-guide--image-previews) |
 | `internal/mediaartifact/` | Media descriptors and persistent snapshots | [Image previews](user-guide--image-previews) |
+| `internal/pdfinspect/` | PDF analysis, rendering, extraction, and editing with embedded PDFium WebAssembly | [Native tools](architecture--native-tools) |
 | `internal/terminalmedia/` | Terminal media presentation | [Image previews](user-guide--image-previews) |
 | `internal/mcp/` | MCP client manager and OpenAI adapter | [MCP integration](architecture--mcp-integration) |
 | `internal/cloak/` | Go-owned native CloakBrowser client and minimal official Playwright shim | [MCP integration](architecture--mcp-integration#native-cloakbrowser-fallback) |
@@ -142,7 +143,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0464db3d1fa901ddbf3422543be56f1213067872/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/0464db3d1fa901ddbf3422543be56f1213067872/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f4515b13132ada7b2ad35f7833614daef33c94ee/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f4515b13132ada7b2ad35f7833614daef33c94ee/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -217,6 +218,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/modelsapi/` | Support |
 | `internal/modelsdev/` | Support |
 | `internal/pathglob/` | Feature |
+| `internal/pdfinspect/` | Feature |
 | `internal/plan/` | Feature |
 | `internal/paths/` | Core |
 | `internal/project/` | Core |
