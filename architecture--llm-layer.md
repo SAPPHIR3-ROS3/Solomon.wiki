@@ -11,7 +11,7 @@ Translate `chatstore` messages into provider API requests, stream assistant outp
 | `openai` (default) | `OpenAIBackend` | OpenAI Chat Completions (`openai-go`) |
 | `anthropic` | `AnthropicBackend` | Anthropic Messages API (`anthropic-sdk-go`) |
 
-Runtime holds `CompletionBackend` (`NewCompletionBackend` in [`internal/llm/factory.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/llm/factory.go)). OpenAI-compatible and ChatGPT Sub providers use `openai`; Anthropic Compatible API providers use `anthropic`.
+Runtime holds `CompletionBackend` (`NewCompletionBackend` in [`internal/llm/factory.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/internal/llm/factory.go)). OpenAI-compatible and ChatGPT Sub providers use `openai`; Anthropic Compatible API providers use `anthropic`.
 
 ## Model discovery
 
@@ -31,13 +31,13 @@ Subscription providers use the OpenAI backend with Codex-oriented middleware ins
 | SSE transform | `internal/auth/openai/codex/chat/sse_*.go` | Stream shaping for subscription endpoint |
 | Setup UX | `internal/providersetup/`, `commands/connect/` | `/connect` wizard and provider blocks in TOML |
 
-Tokens are stored in `config.toml` today (secure vault is planned — see [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/TODO.md)). Tests: [`test/provider_auth_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/test/provider_auth_test.go), [`test/codex_upstream_error_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/test/codex_upstream_error_test.go).
+Tokens are stored in `config.toml` today (secure vault is planned — see [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/TODO.md)). Tests: [`test/provider_auth_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/test/provider_auth_test.go), [`test/codex_upstream_error_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/test/codex_upstream_error_test.go).
 
 ## Claude Sub and the Anthropic SDK
 
-Both Anthropic API keys and Claude Sub use the official Go SDK (`github.com/anthropics/anthropic-sdk-go`, pinned in `go.mod`) for messages, SSE decoding and model discovery. [`internal/auth/anthropic/claude/client.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/auth/anthropic/claude/client.go) configures explicit credentials, API bases and HTTP error conversion. SDK environment credential defaults and SDK retries are disabled; Solomon supplies the credentials and owns retries. API key requests send `x-api-key`; subscription requests send Bearer auth and Claude Code compatibility headers. The existing OAuth system-prefix/billing shaping remains in the Anthropic mapper, and tool casing is mapped reversibly in requests, history and responses.
+Both Anthropic API keys and Claude Sub use the official Go SDK (`github.com/anthropics/anthropic-sdk-go`, pinned in `go.mod`) for messages, SSE decoding and model discovery. [`internal/auth/anthropic/claude/client.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/internal/auth/anthropic/claude/client.go) configures explicit credentials, API bases and HTTP error conversion. SDK environment credential defaults and SDK retries are disabled; Solomon supplies the credentials and owns retries. API key requests send `x-api-key`; subscription requests send Bearer auth and Claude Code compatibility headers. The existing OAuth system-prefix/billing shaping remains in the Anthropic mapper, and tool casing is mapped reversibly in requests, history and responses.
 
-The login in [`internal/auth/anthropic/claude/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/auth/anthropic/claude) is independent of the SDK. It opens the browser, uses authorization-code PKCE with an independent state, and receives the browser redirect on a loopback listener. Port 53692 is preferred; an available port is used if it is occupied. Each attempt closes its own listener after completion or cancellation. The browser reports success only after token exchange succeeds. An unavailable browser launcher leaves a URL to open manually.
+The login in [`internal/auth/anthropic/claude/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/a8cf03e5381efdb95f28dacbe2bb1afb09638252/internal/auth/anthropic/claude) is independent of the SDK. It opens the browser, uses authorization-code PKCE with an independent state, and receives the browser redirect on a loopback listener. Port 53692 is preferred; an available port is used if it is occupied. Each attempt closes its own listener after completion or cancellation. The browser reports success only after token exchange succeeds. An unavailable browser launcher leaves a URL to open manually.
 
 ChatGPT Sub uses its own OpenAI endpoints, client ID, scopes and fixed callback on port 1455. Its browser success page also waits for token exchange, validates state before errors, and closes the listener when the attempt ends. Both subscription setup flows save authenticated credentials before model discovery; catalog failures report that the connection was saved. Browser and TUI connections merge the provider into the latest config so settings changed during login survive.
 
@@ -63,16 +63,16 @@ The transport resolves the Agent service URL through Cursor's server configurati
 
 | Area | Implementation |
 |------|----------------|
-| Browser login, refresh, model catalog, API key exchange | [`internal/auth/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/auth/cursor) |
-| Agent Connect transport and compact wire decoder | [`agent.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/auth/cursor/agent.go), [`agent_wire.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/auth/cursor/agent_wire.go) |
-| Solomon completion adapter | [`cursor_sub.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/llm/cursor_sub.go), [`factory.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/llm/factory.go) |
-| Provider setup and token persistence | [`run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/providersetup/run.go), [`provider_auth.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/config/provider_auth.go) |
+| Browser login, refresh, model catalog, API key exchange | [`internal/auth/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/a8cf03e5381efdb95f28dacbe2bb1afb09638252/internal/auth/cursor) |
+| Agent Connect transport and compact wire decoder | [`agent.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/internal/auth/cursor/agent.go), [`agent_wire.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/internal/auth/cursor/agent_wire.go) |
+| Solomon completion adapter | [`cursor_sub.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/internal/llm/cursor_sub.go), [`factory.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/internal/llm/factory.go) |
+| Provider setup and token persistence | [`run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/internal/providersetup/run.go), [`provider_auth.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/internal/config/provider_auth.go) |
 
 The Agent endpoint uses Protocol Buffers, but Solomon handles only the request and event fields its integration needs. A previous generated Go binding contained Cursor's much broader service schema and expanded into roughly 62,000 lines in one file. The current decoder reads the needed wire fields directly, skips unknown fields, and retains only the upstream license and notice; this keeps the endpoint integration small while allowing unrelated protocol additions to pass through.
 
 Some Cursor models persist their final assistant message as a KV blob without sending text deltas. When a turn ends without streamed content, Solomon extracts text parts from the latest persisted assistant message and excludes reasoning parts.
 
-Deterministic request, stream, tool, image, and auth tests run with `go test ./...`. Optional account-backed tests are gated by `SOLOMON_CURSOR_DIRECT_LIVE=1`; they require a configured Cursor Sub account. Grok text, tool continuation, image input, and Composer tool continuation have live coverage in [`test/cursor_agent_direct_live_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/test/cursor_agent_direct_live_test.go), [`test/cursor_agent_tool_live_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/test/cursor_agent_tool_live_test.go), and [`test/cursor_agent_image_live_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/test/cursor_agent_image_live_test.go).
+Deterministic request, stream, tool, image, and auth tests run with `go test ./...`. Optional account-backed tests are gated by `SOLOMON_CURSOR_DIRECT_LIVE=1`; they require a configured Cursor Sub account. Grok text, tool continuation, image input, and Composer tool continuation have live coverage in [`test/cursor_agent_direct_live_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/test/cursor_agent_direct_live_test.go), [`test/cursor_agent_tool_live_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/test/cursor_agent_tool_live_test.go), and [`test/cursor_agent_image_live_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/test/cursor_agent_image_live_test.go).
 
 ## Packages and files
 
@@ -102,7 +102,7 @@ Runtime wraps every `CompletionBackend` from `NewCompletionBackend` in `Resilien
 - **Timeouts:** `connect_timeout_sec` on dial and response headers; `read_timeout_sec` optional for non-stream calls (`CompleteText`, `ListModels`). Streams keep body read unlimited.
 - **Not retried:** `ErrStreamAccumulatorRejected`, 401/403/404/422, and other permanent errors.
 
-Tests: [`test/api_resilience_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/test/api_resilience_test.go), [`test/resilient_backend_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/test/resilient_backend_test.go), [`test/api_resilience_anthropic_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/test/api_resilience_anthropic_test.go), [`test/api_resilience_openai_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/test/api_resilience_openai_test.go).
+Tests: [`test/api_resilience_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/test/api_resilience_test.go), [`test/resilient_backend_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/test/resilient_backend_test.go), [`test/api_resilience_anthropic_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/test/api_resilience_anthropic_test.go), [`test/api_resilience_openai_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/test/api_resilience_openai_test.go).
 
 ## Key functions
 
@@ -134,11 +134,11 @@ User messages may contain `[img-N]` placeholders. OpenAI uses `image_url` data U
 
 `ChatCompletionAccumulator.AddChunk` must accept every chunk in a single completion stream. On rejection, Solomon aborts the turn without persisting partial results.
 
-Tests: [`test/stream_integrity_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/test/stream_integrity_test.go).
+Tests: [`test/stream_integrity_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/test/stream_integrity_test.go).
 
 ## Legacy XML streaming
 
-When `[tools].legacy` is enabled, runtime wraps the terminal `contentOut` writer with [`LegacyStreamWriter`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/tooling/legacy_stream.go). The writer passes through normal prose, buffers `<tool_calls>…</tool_calls>`, renders tool lines like native calls, and returns `ErrLegacyToolBlockComplete` at the closing tag so the stream loop stops before trailing text. OpenAI and Anthropic backends treat that error as a successful early stop; Anthropic ignores native `tool_use` blocks that arrive after a legacy stop.
+When `[tools].legacy` is enabled, runtime wraps the terminal `contentOut` writer with [`LegacyStreamWriter`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a8cf03e5381efdb95f28dacbe2bb1afb09638252/internal/tooling/legacy_stream.go). The writer passes through normal prose, buffers `<tool_calls>…</tool_calls>`, renders tool lines like native calls, and returns `ErrLegacyToolBlockComplete` at the closing tag so the stream loop stops before trailing text. OpenAI and Anthropic backends treat that error as a successful early stop; Anthropic ignores native `tool_use` blocks that arrive after a legacy stop.
 
 Malformed blocks and unknown tool names surface as stream errors with model retry (see [Agent turn pipeline — Legacy XML](architecture--agent-turn-pipeline#legacy-xml-tool-calling)).
 
