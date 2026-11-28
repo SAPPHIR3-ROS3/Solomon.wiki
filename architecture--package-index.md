@@ -91,6 +91,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/instructions/` | `AGENTS.md` / fallbacks loader | [Supporting packages](architecture--supporting-packages) |
 | `internal/search/` | Legacy web search backends plus the internal Exa/Parallel router and monthly balance state | [Supporting packages](architecture--supporting-packages) |
 | `internal/webfetch/` | Legacy HTTP fetch plus internal Exa/Parallel/native CloakBrowser fetch adapters and router | [Supporting packages](architecture--supporting-packages) |
+| `internal/weblimit/` | Web backend rate-limit detection, reset handling, and browser suspensions | [MCP integration](architecture--mcp-integration) |
 | `internal/research/` | Research engine: asynchronous jobs, parsing, quality checks, LLM integration | [Deep research](architecture--research) |
 | `internal/research/html/` | HTML rendering templates for research results | [Deep research](architecture--research) |
 | `internal/roles/` | Manual subagent score catalog, table formatting, and role lookup | [Native tools](architecture--native-tools#subagent-roles) |
@@ -143,7 +144,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/7a3b59fa074195698601819378d49908bbd1d334/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/7a3b59fa074195698601819378d49908bbd1d334/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e9faadb3ac8a2c91dbe4f9f1641a0a9d36393bcb/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -245,6 +246,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/title/` | Support |
 | `internal/tokcount/` | Core |
 | `internal/webfetch/` | Support |
+| `internal/weblimit/` | Support |
 | `internal/tooling/` | Feature |
 | `internal/tooloutput/` | Feature |
 | `internal/tooloutput/process/` | Feature |
