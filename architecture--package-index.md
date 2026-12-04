@@ -20,6 +20,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `cmd/solomon/` | Binary entry: CLI flags, wizard, `Runtime` bootstrap | [Startup and CLI](architecture--startup-and-cli) |
 | `cmd/solomon/server/` | Detached local server lifecycle commands and log reader | [Local server](architecture--server) |
 | `cmd/solomon/server/detach/` | Platform-specific process detachment for the local server | [Local server](architecture--server) |
+| `cmd/solomonh/` | Privileged helper for managing the machine-wide agent permission policy | [Agent permissions](user-guide--configuration#agent-permissions) |
 | `internal/acp/` | ACP transport, session lifecycle, model configuration and client integration | [ACP integration](user-guide--acp) |
 | `internal/modelreasoning/` | Automatic provider reasoning capability decoding and model-scoped metadata cache | [ACP integration](user-guide--acp) |
 | `internal/server/` | Local HTTP host: health, Vite reverse proxy, process lifecycle | [Local server](architecture--server) |
@@ -68,6 +69,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/agent/commands/` | Slash command implementations | [Skills and slash](architecture--skills-and-slash) |
 | `internal/agent/commands/connect/` | `/connect` provider wizard | [Startup and CLI](architecture--startup-and-cli) |
 | `internal/agent/cievents/` | JSON/JSONL event schema for `exec --json` | [Runtime — orchestration](architecture--runtime-orchestration) |
+| `internal/agentpermissions/` | Agent permission policy storage and enforcement | [Agent permissions](user-guide--configuration#agent-permissions) |
 | `internal/tooling/` | `Invocation` type, legacy `<tool_calls>` XML | [Native tools](architecture--native-tools) |
 | `internal/sandbox/compile/` | Go source → WASM for `orchestrate` scripts | [Plan vs build](architecture--plan-vs-build) |
 | `internal/sandbox/host/` | wazero host module, SDK RPC bridge | [Plan vs build](architecture--plan-vs-build) |
@@ -144,7 +146,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/6c9b49644ea7d198b2ceea9c52363a0ec071867d/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/6c9b49644ea7d198b2ceea9c52363a0ec071867d/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ed5348108e3130ba54f1e6ca6b20905795ea5f5b/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ed5348108e3130ba54f1e6ca6b20905795ea5f5b/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -165,6 +167,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `cmd/solomon/` | Core |
 | `cmd/solomon/server/` | Core |
 | `cmd/solomon/server/detach/` | Core |
+| `cmd/solomonh/` | Core |
 | `internal/agent/` | Core |
 | `internal/agent/cievents/` | Feature |
 | `internal/agent/commands/` | Feature |
@@ -184,6 +187,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/agent/slash/` | Feature |
 | `internal/agent/toolenv/` | Feature |
 | `internal/agent/tools/` | Feature |
+| `internal/agentpermissions/` | Feature |
 | `internal/atmention/` | Feature |
 | `internal/auth/anthropic/claude/` | Support |
 | `internal/auth/openai/codex/` | Support |
