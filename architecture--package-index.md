@@ -94,6 +94,8 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/search/` | Legacy web search backends plus the internal Exa/Parallel router and monthly balance state | [Supporting packages](architecture--supporting-packages) |
 | `internal/webfetch/` | Legacy HTTP fetch plus internal Exa/Parallel/native CloakBrowser fetch adapters and router | [Supporting packages](architecture--supporting-packages) |
 | `internal/weblimit/` | Web backend rate-limit detection, reset handling, and browser suspensions | [MCP integration](architecture--mcp-integration) |
+| `internal/webaccess/` | Web permission decisions for HTTP, browser, shell, MCP, and WebSocket traffic | [Agent permissions](user-guide--configuration#agent-permissions) |
+| `internal/webbridge/` | Isolated local bridge that applies the web policy to browser and WebSocket traffic | [Agent permissions](user-guide--configuration#agent-permissions) |
 | `internal/research/` | Research engine: asynchronous jobs, parsing, quality checks, LLM integration | [Deep research](architecture--research) |
 | `internal/research/html/` | HTML rendering templates for research results | [Deep research](architecture--research) |
 | `internal/roles/` | Manual subagent score catalog, table formatting, and role lookup | [Native tools](architecture--native-tools#subagent-roles) |
@@ -146,7 +148,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ed5348108e3130ba54f1e6ca6b20905795ea5f5b/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ed5348108e3130ba54f1e6ca6b20905795ea5f5b/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9d3968ac371fd9d489d6f07b06990b7cc229ae04/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9d3968ac371fd9d489d6f07b06990b7cc229ae04/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -249,6 +251,8 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/termcolor/` | Support |
 | `internal/title/` | Support |
 | `internal/tokcount/` | Core |
+| `internal/webaccess/` | Feature |
+| `internal/webbridge/` | Feature |
 | `internal/webfetch/` | Support |
 | `internal/weblimit/` | Support |
 | `internal/tooling/` | Feature |
