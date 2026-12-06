@@ -11,7 +11,7 @@
 | **`agent`** | `/agent`, default (`NewRuntime`) | `searchTools`, `orchestrate`, `subagent`, `listSubAgents`, skills, research, `switchMode`, `docsRetrieval` |
 | **`chat`** | `/chat` | `fetchWeb`, `webSearch`, research, `switchMode`, `docsRetrieval` |
 
-Connected MCP tools are deferred in agent mode. Use `searchTools` for their schemas, then invoke them from `orchestrate` as `sdk.mcp.<tool>(intent, args)`. Resources and prompts remain host-managed through the MCP manager API. See [`toolParams`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9d3968ac371fd9d489d6f07b06990b7cc229ae04/internal/agent/runtime/mcp.go), [`modeAllowed`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9d3968ac371fd9d489d6f07b06990b7cc229ae04/internal/agent/tools/exec.go).
+Connected MCP tools are deferred in agent mode. Use `searchTools` for their schemas, then invoke them from `orchestrate` as `sdk.mcp.<tool>(intent, args)`. Resources and prompts remain host-managed through the MCP manager API. See [`toolParams`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60ff1e678285f1f5cc0c2bd8fdc6f6b75cb0976e/internal/agent/runtime/mcp.go), [`modeAllowed`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60ff1e678285f1f5cc0c2bd8fdc6f6b75cb0976e/internal/agent/tools/exec.go).
 
 Deep research follows the same distinction: chat receives `deepResearch` and
 `researchStatus` as native tools, while agent mode discovers their deferred

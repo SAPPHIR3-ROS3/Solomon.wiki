@@ -17,6 +17,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 | Path | Role | Article |
 |------|------|---------|
+| `cmd/sandbox-worker/` | Sandbox process used when the parent binary is built with the race detector | [Plan vs build](architecture--plan-vs-build) |
 | `cmd/solomon/` | Binary entry: CLI flags, wizard, `Runtime` bootstrap | [Startup and CLI](architecture--startup-and-cli) |
 | `cmd/solomon/server/` | Detached local server lifecycle commands and log reader | [Local server](architecture--server) |
 | `cmd/solomon/server/detach/` | Platform-specific process detachment for the local server | [Local server](architecture--server) |
@@ -148,7 +149,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9d3968ac371fd9d489d6f07b06990b7cc229ae04/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9d3968ac371fd9d489d6f07b06990b7cc229ae04/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60ff1e678285f1f5cc0c2bd8fdc6f6b75cb0976e/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60ff1e678285f1f5cc0c2bd8fdc6f6b75cb0976e/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -166,6 +167,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 
 | Path | Tier |
 |------|------|
+| `cmd/sandbox-worker/` | Core |
 | `cmd/solomon/` | Core |
 | `cmd/solomon/server/` | Core |
 | `cmd/solomon/server/detach/` | Core |
