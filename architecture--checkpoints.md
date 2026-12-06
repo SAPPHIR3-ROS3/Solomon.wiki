@@ -40,7 +40,7 @@ flowchart TD
   user --> parse --> apply --> trunc --> persist
 ```
 
-Exact slash names and branch rules: [`checkpoint_cmds.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8ef3c34cde916d40c34247d9fbad14b9828d92f3/internal/agent/commands/checkpoint_cmds.go).
+Exact slash names and branch rules: [`checkpoint_cmds.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/941844c301e8fb5d1e532ba9645660bee86e1d61/internal/agent/commands/checkpoint_cmds.go).
 
 ## File staging
 
@@ -56,8 +56,8 @@ Exact slash names and branch rules: [`checkpoint_cmds.go`](https://github.com/SA
 
 ## Related code
 
-- [`internal/checkpoint/label.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8ef3c34cde916d40c34247d9fbad14b9828d92f3/internal/checkpoint/label.go)
-- [`internal/agent/runtime/checkpoint.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/8ef3c34cde916d40c34247d9fbad14b9828d92f3/internal/agent/runtime/checkpoint.go)
+- [`internal/checkpoint/label.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/941844c301e8fb5d1e532ba9645660bee86e1d61/internal/checkpoint/label.go)
+- [`internal/agent/runtime/checkpoint.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/941844c301e8fb5d1e532ba9645660bee86e1d61/internal/agent/runtime/checkpoint.go)
 
 ## See also
 
