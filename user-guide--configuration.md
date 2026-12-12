@@ -10,7 +10,7 @@ configuration or recompiling.
 See [Custom welcome logo](user-guide--terminal-setup#custom-welcome-logo) for the format,
 size limits, and fallback behavior.
 
-Path: `~/.solomon/config.toml`. Schema: [`config.Root`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ca2e20b9cfe4277db3f3c8a1f3c6415345746dc4/internal/config/config.go).
+Path: `~/.solomon/config.toml`. Schema: [`config.Root`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/config/config.go).
 
 ### Agent permissions
 
@@ -22,10 +22,10 @@ usage = "ask-execution"
 ```
 
 - `files` accepts `none`, `workspace`, `user`, or `system`. The composer can request a level up to the daemon maximum for the next turn. The daemon rejects unknown levels and requests above the maximum.
-- `web` accepts `none`, `ask`, `ask-new-sites`, or `open`.
+- `web` accepts `none`, `ask`, `ask-new-links`, or `open`. The stored value `ask-new-sites` is read as `ask-new-links`.
 - `usage` accepts `read-only`, `ask`, `ask-execution`, or `full`.
 
-The default and maximum for native file tools are stored in the machine-wide policy. Without a trusted revision the daemon uses the compiled Workspace default and maximum. The composer can choose a level within that maximum for one turn. Web and Usage await enforcement. Shell and MCP calls retain their existing pre-execution checks on recognized paths to the protected configuration.
+Files, Web and Usage defaults and maximums live in the machine-wide policy. Without a trusted revision the daemon uses the compiled defaults and maximums (Files `workspace`, Web `ask` with maximum `ask-new-links`, Usage `ask-execution`). The composer can choose a level within that maximum for one turn. Shell and MCP calls retain their existing pre-execution checks on recognized paths to the protected configuration.
 
 The installers and `make hot-install` try to install the signed `solomonh` asset from the current public release. They request administrator authorization only after verifying the download. If the release has no helper or authorization is declined, Solomon installation can finish and the existing permission policy stays in effect. The helper is installed at the following protected location:
 
@@ -300,7 +300,7 @@ Sidecar env (set by Solomon at start): `CURSOR_API_PROXY_OBS=1` (structured prox
 
 Architecture (fail-closed layers, HTTP API, tool bridge, debug): **[Cursor integration](architecture--cursor-integration)**.
 
-Implementation paths: [`integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/ca2e20b9cfe4277db3f3c8a1f3c6415345746dc4/integrations/cursor), [`internal/integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/ca2e20b9cfe4277db3f3c8a1f3c6415345746dc4/internal/integrations/cursor).
+Implementation paths: [`integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/integrations/cursor), [`internal/integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/integrations/cursor).
 
 You can edit the file directly, use first-run or `/onboard` (OpenAI or Anthropic Compatible API), or manage providers and models in the REPL with `/connect` and `/models`.
 
@@ -359,7 +359,7 @@ Commands such as `/configbackup`, `/update`, `/upgrade`, and `/version` do not a
 
 ### `[api_resilience]` (optional)
 
-Overrides defaults from [`EffectiveAPIResilience`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ca2e20b9cfe4277db3f3c8a1f3c6415345746dc4/internal/config/api_resilience.go). Omitted keys keep built-in defaults.
+Overrides defaults from [`EffectiveAPIResilience`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/config/api_resilience.go). Omitted keys keep built-in defaults.
 
 | Key | Default | Role |
 |-----|---------|------|
@@ -382,11 +382,11 @@ circuit_open_sec = 60
 
 ## Logs
 
-Directory: `~/.solomon/logs`. Seven-day retention; file-only logging by default ([`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ca2e20b9cfe4277db3f3c8a1f3c6415345746dc4/cmd/solomon/main.go)).
+Directory: `~/.solomon/logs`. Seven-day retention; file-only logging by default ([`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/cmd/solomon/main.go)).
 
 ## Web search (`webSearch`)
 
-The **`webSearch`** tool uses **`web_search_engine`** from `config.toml`. If empty or omitted, **`duckduckgo`** remains the compatibility default during the migration. Set it to **`internal`** to use the Exa/Parallel router with the native CloakBrowser fallback; `fetchWeb` uses the corresponding MCP fetch adapters and native fallback. Per-call **`engine`** and **`extras`** override merged config ([`MergeWebSearchExtras`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ca2e20b9cfe4277db3f3c8a1f3c6415345746dc4/internal/agent/tools/web_search.go)).
+The **`webSearch`** tool uses **`web_search_engine`** from `config.toml`. If empty or omitted, **`duckduckgo`** remains the compatibility default during the migration. Set it to **`internal`** to use the Exa/Parallel router with the native CloakBrowser fallback; `fetchWeb` uses the corresponding MCP fetch adapters and native fallback. Per-call **`engine`** and **`extras`** override merged config ([`MergeWebSearchExtras`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/agent/tools/web_search.go)).
 
 Obscura is an optional backend. Solomon installers and upgrades never download
 it. If you install the `obscura` executable on Solomon's `PATH`, Solomon starts
@@ -431,7 +431,7 @@ tool is called.
 | **`searxng`** | **`web_search_base_url`** | Your SearxNG instance only; no public pool. Per-call **`extras.baseURL`** overrides. |
 | **`googlepse`** | **`web_search_api_key`** + **`web_search_cx`** | [Programmable Search Engine](https://developers.google.com/custom-search/v1/overview). **`maxResults`** capped at **10**. |
 | **`brave`** | **`web_search_api_key`** | Brave subscription token. Optional **`extras.apiKey`** per call. |
-| **`bing`** | **`web_search_api_key`** | Bing Web Search. Optional **`extras.endpoint`** on the tool call only (default in [`bing.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ca2e20b9cfe4277db3f3c8a1f3c6415345746dc4/internal/search/bing.go)); no TOML mapping for endpoint. |
+| **`bing`** | **`web_search_api_key`** | Bing Web Search. Optional **`extras.endpoint`** on the tool call only (default in [`bing.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/search/bing.go)); no TOML mapping for endpoint. |
 
 Example snippets:
 
