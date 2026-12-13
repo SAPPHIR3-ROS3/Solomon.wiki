@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Map of `internal/` packages that support the REPL, tools, auth, and UX but are not the core turn loop. Core orchestration lives in [`internal/agent/runtime/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/agent/runtime) — see [Runtime hub](architecture--runtime) and [Agent turn pipeline](architecture--agent-turn-pipeline). Every package path: [Package index](architecture--package-index).
+Map of `internal/` packages that support the REPL, tools, auth, and UX but are not the core turn loop. Core orchestration lives in [`internal/agent/runtime/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/dea45dd06276579dda20f58fb8e11f615820615d/internal/agent/runtime) — see [Runtime hub](architecture--runtime) and [Agent turn pipeline](architecture--agent-turn-pipeline). Every package path: [Package index](architecture--package-index).
 
 ## Packages
 
@@ -51,15 +51,15 @@ Map of `internal/` packages that support the REPL, tools, auth, and UX but are n
 
 ## Tool output spill
 
-When a tool result exceeds `[tool_output]` limits, `tooloutput.Service` keeps a truncated summary for the model and writes the full body under `~/.solomon/projects/<id>/temp/`. Cross-process cleanup is coordinated via `~/.solomon/temp.txt`. User guide: [Data layout — Tool output spill](user-guide--data-layout#tool-output-spill-temp). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/test/tooloutput_test.go), [`test/tool_output_integration_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/test/tool_output_integration_test.go).
+When a tool result exceeds `[tool_output]` limits, `tooloutput.Service` keeps a truncated summary for the model and writes the full body under `~/.solomon/projects/<id>/temp/`. Cross-process cleanup is coordinated via `~/.solomon/temp.txt`. User guide: [Data layout — Tool output spill](user-guide--data-layout#tool-output-spill-temp). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/test/tooloutput_test.go), [`test/tool_output_integration_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/test/tool_output_integration_test.go).
 
 ## ChatGPT Sub auth
 
-Providers with ChatGPT subscription OAuth store tokens in `config.toml` today. Flow: browser PKCE via [`oauth.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/auth/openai/codex/oauth.go) → refresh via [`Refresh`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/auth/openai/codex/oauth.go) → request shaping in [`chatgpt_middleware.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/auth/openai/codex/chatgpt_middleware.go). Wired from `/connect` through `providersetup` and `config`. Tests: [`test/provider_auth_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/test/provider_auth_test.go), [`test/codex_chat_request_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/test/codex_chat_request_test.go).
+Providers with ChatGPT subscription OAuth store tokens in `config.toml` today. Flow: browser PKCE via [`oauth.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/internal/auth/openai/codex/oauth.go) → refresh via [`Refresh`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/internal/auth/openai/codex/oauth.go) → request shaping in [`chatgpt_middleware.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/internal/auth/openai/codex/chatgpt_middleware.go). Wired from `/connect` through `providersetup` and `config`. Tests: [`test/provider_auth_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/test/provider_auth_test.go), [`test/codex_chat_request_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/test/codex_chat_request_test.go).
 
 ## Cursor sidecar (Go side)
 
-Full architecture: [Cursor integration](architecture--cursor-integration). Install paths and process manager: [`internal/integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/integrations/cursor). Runtime: [`cursor_sidecar.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/agent/runtime/cursor_sidecar.go). User TOML: [Configuration — Cursor integration](user-guide--configuration#cursor-integration-tool-execution).
+Full architecture: [Cursor integration](architecture--cursor-integration). Install paths and process manager: [`internal/integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/dea45dd06276579dda20f58fb8e11f615820615d/internal/integrations/cursor). Runtime: [`cursor_sidecar.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/internal/agent/runtime/cursor_sidecar.go). User TOML: [Configuration — Cursor integration](user-guide--configuration#cursor-integration-tool-execution).
 
 ## Extension points
 
@@ -70,11 +70,11 @@ Full architecture: [Cursor integration](architecture--cursor-integration). Insta
 
 ## Related code
 
-- [`internal/search/engine.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/search/engine.go)
-- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/tooloutput/service.go)
-- [`internal/instructions/loader.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/instructions/loader.go)
-- [`internal/auth/openai/codex/oauth.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/auth/openai/codex/oauth.go)
-- [`internal/updater/check.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5d7e603222478eb1c1d56fbb6ed8bd708bee167e/internal/updater/check.go)
+- [`internal/search/engine.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/internal/search/engine.go)
+- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/internal/tooloutput/service.go)
+- [`internal/instructions/loader.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/internal/instructions/loader.go)
+- [`internal/auth/openai/codex/oauth.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/internal/auth/openai/codex/oauth.go)
+- [`internal/updater/check.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/dea45dd06276579dda20f58fb8e11f615820615d/internal/updater/check.go)
 
 ## See also
 
