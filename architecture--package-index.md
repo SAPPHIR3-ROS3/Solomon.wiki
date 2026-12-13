@@ -25,10 +25,16 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/acp/` | ACP transport, session lifecycle, model configuration and client integration | [ACP integration](user-guide--acp) |
 | `internal/modelreasoning/` | Automatic provider reasoning capability decoding and model-scoped metadata cache | [ACP integration](user-guide--acp) |
 | `internal/server/` | Local HTTP host: health, Vite reverse proxy, process lifecycle | [Local server](architecture--server) |
+| `internal/server/customization/` | Customization HTTP APIs for rules, skills, models, and agents | [Local server](architecture--server) |
+| `internal/server/httpx/` | Shared HTTP request decoding and response helpers | [Local server](architecture--server) |
+| `internal/server/quota/` | Provider quota parsing and reset APIs | [Local server](architecture--server) |
+| `internal/server/sleepinhibitor/` | Platform sleep inhibition during active runs | [Local server](architecture--server) |
+| `internal/server/terminal/` | Terminal sessions, process adapters, and HTTP endpoints | [Local server](architecture--server) |
 | `internal/server/clone/` | Git repository cloning and discovery of GitHub, Git credential helper, and SSH identities | [Local server](architecture--server) |
 | `internal/guicustom/` | Local daemon client for chat-driven GUI customization without restarting sessions | [Local server](architecture--server#development-frontend) |
 | `internal/agent/slash/` | Slash command dispatch (`dispatch.go`) | [Skills and slash](architecture--skills-and-slash) |
 | `internal/agent/runtime/` | REPL, turns, session I/O, MCP init, Cursor hooks | [Runtime hub](architecture--runtime) |
+| `internal/agent/subagent/` | Active subagent registry and lifecycle tracking | [Runtime hub](architecture--runtime) |
 | `internal/agent/runtime/btw/` | Transient `/btw` side questions and output buffering | [Agent turn pipeline](architecture--agent-turn-pipeline#btw-side-stream) |
 | `internal/agent/runtime/btw/input/` | Terminal acquisition for `/btw` listener input | [Agent turn pipeline](architecture--agent-turn-pipeline#btw-side-stream) |
 | `internal/agent/runtime/btw/listener/` | Streaming-time `/btw` trigger listener | [Agent turn pipeline](architecture--agent-turn-pipeline#btw-side-stream) |
@@ -56,6 +62,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/project/` | Project hex id, workspace root resolution | [Sessions and storage](architecture--sessions-and-storage) |
 | `internal/paths/` | `~/.solomon` layout helpers | [Sessions and storage](architecture--sessions-and-storage) |
 | `internal/config/` | TOML config load/merge | [Configuration](user-guide--configuration) |
+| `internal/config/guisettings/` | GUI settings document and persistence | [Configuration](user-guide--configuration) |
 | `internal/prompt/` | System prompt render (`RenderAgent`, `RenderChat`) | [Plan vs build](architecture--plan-vs-build) |
 | `internal/prompt/templates/` | Embedded `.tmpl` defaults (copied to `~/.solomon/prompts/templates/` at runtime) | [Plan vs build](architecture--plan-vs-build), [Configuration](user-guide--configuration#prompt_templates-system-prompt-templates) |
 | `internal/prompt/shellutils/` | OS-specific shell hints in templates | [Supporting packages](architecture--supporting-packages) |
@@ -133,6 +140,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/auth/openai/codex/` | ChatGPT Sub OAuth, token refresh | [LLM layer](architecture--llm-layer) |
 | `internal/auth/openai/codex/chat/` | Codex chat request shaping | [LLM layer](architecture--llm-layer) |
 | `internal/auth/cursor/` | Cursor Sub OAuth, model catalog, direct Agent endpoint | [LLM layer](architecture--llm-layer#cursor-sub-direct-agent-connection) |
+| `internal/auth/oauthutil/` | Shared OAuth browser and PKCE utilities | [Supporting packages](architecture--supporting-packages) |
 | `internal/providersetup/` | Provider onboard during `/connect` | [Supporting packages](architecture--supporting-packages) |
 | `internal/providerui/` | Provider connection bridge for the desktop UI | [Supporting packages](architecture--supporting-packages) |
 | `internal/webfetch/` | HTTP client for fetching web content (cookie jar, user agent) | [Supporting packages](architecture--supporting-packages) |
@@ -151,7 +159,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/db2928eca3dc7be6c32f0e286ea80756d8aa4f96/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/db2928eca3dc7be6c32f0e286ea80756d8aa4f96/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2c0c6c602caddd089322448642a11cafd72bf4cb/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2c0c6c602caddd089322448642a11cafd72bf4cb/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
