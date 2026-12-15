@@ -56,6 +56,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/llm/images/` | Image part encoding for multimodal calls | [LLM layer](architecture--llm-layer) |
 | `internal/llm/images/token/` | Image token encoding and `[img-N]` placeholder expansion | [LLM layer](architecture--llm-layer) |
 | `internal/llm/promptparts/` | Prompt token split helpers for usage display | [LLM layer](architecture--llm-layer) |
+| `internal/llm/ratelimit/` | Shared parsing of Claude rate-limit reset notices | [LLM layer](architecture--llm-layer) |
 | `internal/llm/stream/` | OpenAI completion streaming (`StreamText`, `StreamAssistantTurn`) | [LLM layer](architecture--llm-layer) |
 | `internal/llm/streamio/` | Stream read/write utilities | [LLM layer](architecture--llm-layer) |
 | `internal/llm/transport/` | HTTP transport, retries, stream integrity | [LLM layer](architecture--llm-layer) |
@@ -164,7 +165,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae2859cdb8c3b4e753cf28858e668b01c50b305b/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae2859cdb8c3b4e753cf28858e668b01c50b305b/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/df3a31404042ae85f81256a143f38f10fbc33bb6/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/df3a31404042ae85f81256a143f38f10fbc33bb6/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -233,6 +234,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/llm/images/` | Core |
 | `internal/llm/images/token/` | Core |
 | `internal/llm/promptparts/` | Core |
+| `internal/llm/ratelimit/` | Core |
 | `internal/llm/stream/` | Core |
 | `internal/llm/streamio/` | Core |
 | `internal/llm/transport/` | Core |
