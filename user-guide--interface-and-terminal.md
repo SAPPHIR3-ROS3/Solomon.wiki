@@ -35,6 +35,7 @@ Solomon espone alcune funzioni nella GUI e altre nel terminale. Questa pagina in
 | Esportare una chat in Markdown | Prevista | Terminale | `/export` |
 | Configurare retry e timeout API | Prevista | Terminale | `config.toml`, sezione `[api_resilience]` |
 | Aggiornare Solomon | GUI | Condivisa | Pulsante Update nel footer del pannello delle chat; `/update`, `/upgrade`, `/autoupdate` |
+| Aggiornare l'helper `solomonh` | GUI | Condivisa | Pulsante di download con scudo nel footer del pannello delle chat; `/upgrade`, `/autoupdate helper` |
 
 ## GUI
 
@@ -62,7 +63,7 @@ Il pulsante della GUI compare solo quando la release pubblicata supera la versio
 
 ## Transcript osservabile nella GUI
 
-La GUI usa una superficie di transcript condivisa per le chat reali. Il renderer è in [`gui/src/chat/ChatView.tsx`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/823d6c69a8f463763056f1cca5301eeceb66f7e9/gui/src/chat/ChatView.tsx) e riceve i messaggi e gli eventi streaming dal client collegato al daemon.
+La GUI usa una superficie di transcript condivisa per le chat reali. Il renderer è in [`gui/src/chat/ChatView.tsx`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/2610a5b6e40a212b6b81d62d68310a944faf52b2/gui/src/chat/ChatView.tsx) e riceve i messaggi e gli eventi streaming dal client collegato al daemon.
 
 La superficie mostra:
 
