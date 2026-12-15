@@ -21,7 +21,10 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `cmd/solomon/` | Binary entry: CLI flags, wizard, `Runtime` bootstrap | [Startup and CLI](architecture--startup-and-cli) |
 | `cmd/solomon/server/` | Detached local server lifecycle commands and log reader | [Local server](architecture--server) |
 | `cmd/solomon/server/detach/` | Platform-specific process detachment for the local server | [Local server](architecture--server) |
-| `cmd/solomonh/` | Privileged helper for managing the machine-wide agent permission policy | [Agent permissions](user-guide--configuration#agent-permissions) |
+| `cmd/solomonh/` | Privileged helper for managing the machine-wide agent permission policy; all helper code lives in this tree | [Agent permissions](user-guide--configuration#agent-permissions) |
+| `cmd/solomonh/agentpermissions/` | Agent permission policy, protected storage, elevation and local test marker; Solomon reads the policy from here | [Agent permissions](user-guide--configuration#agent-permissions) |
+| `cmd/solomonh/install/` | Protected installation of the signed or locally built helper, and verification against the signed release | [Agent permissions](user-guide--configuration#agent-permissions) |
+| `cmd/solomonh/wfp/` | Windows Filtering Platform service run by the helper, and the client the web proxy uses | [Agent permissions](user-guide--configuration#agent-permissions) |
 | `internal/acp/` | ACP transport, session lifecycle, model configuration and client integration | [ACP integration](user-guide--acp) |
 | `internal/modelreasoning/` | Automatic provider reasoning capability decoding and model-scoped metadata cache | [ACP integration](user-guide--acp) |
 | `internal/server/` | Local HTTP host: health, Vite reverse proxy, process lifecycle | [Local server](architecture--server) |
@@ -77,7 +80,6 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/agent/commands/` | Slash command implementations | [Skills and slash](architecture--skills-and-slash) |
 | `internal/agent/commands/connect/` | `/connect` provider wizard | [Startup and CLI](architecture--startup-and-cli) |
 | `internal/agent/cievents/` | JSON/JSONL event schema for `exec --json` | [Runtime — orchestration](architecture--runtime-orchestration) |
-| `internal/agentpermissions/` | Agent permission policy storage and enforcement | [Agent permissions](user-guide--configuration#agent-permissions) |
 | `internal/tooling/` | `Invocation` type, legacy `<tool_calls>` XML | [Native tools](architecture--native-tools) |
 | `internal/sandbox/compile/` | Go source → WASM for `orchestrate` scripts | [Plan vs build](architecture--plan-vs-build) |
 | `internal/sandbox/host/` | wazero host module, SDK RPC bridge | [Plan vs build](architecture--plan-vs-build) |
@@ -123,6 +125,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 |------|------|---------|
 | `internal/processidentity/` | Process creation identity for safe lifecycle cleanup on Linux, macOS and Windows | [Building and releases](development--building-and-releases) |
 | `internal/lifecycle/` | Linux, Windows and macOS daemon/client update coordination and recovery | [Building and releases](development--building-and-releases) |
+| `internal/sourcebuild/` | Detached `make hot-install` coordinator for rebuilding a running Solomon from a source checkout | [Building and releases](development--building-and-releases#rebuild-from-inside-solomon) |
 | `internal/logging/` | File logs under `~/.solomon/logs` | [Supporting packages](architecture--supporting-packages) |
 | `internal/memoryprofile/` | Bounded anonymous memory metrics for the daemon and verified Solomon desktop processes | [Memory diagnostics](development--memory-diagnostics) |
 | `internal/termcolor/` | Lipgloss palette, usage line, `NO_COLOR` | [Supporting packages](architecture--supporting-packages) |
@@ -159,7 +162,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5daca9677a6714892d453be8c143bf80419aee37/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5daca9677a6714892d453be8c143bf80419aee37/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/823d6c69a8f463763056f1cca5301eeceb66f7e9/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/823d6c69a8f463763056f1cca5301eeceb66f7e9/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -182,6 +185,9 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `cmd/solomon/server/` | Core |
 | `cmd/solomon/server/detach/` | Core |
 | `cmd/solomonh/` | Core |
+| `cmd/solomonh/agentpermissions/` | Feature |
+| `cmd/solomonh/install/` | Integration |
+| `cmd/solomonh/wfp/` | Feature |
 | `internal/agent/` | Core |
 | `internal/agent/cievents/` | Feature |
 | `internal/agent/commands/` | Feature |
@@ -201,7 +207,6 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/agent/slash/` | Feature |
 | `internal/agent/toolenv/` | Feature |
 | `internal/agent/tools/` | Feature |
-| `internal/agentpermissions/` | Feature |
 | `internal/atmention/` | Feature |
 | `internal/auth/anthropic/claude/` | Support |
 | `internal/auth/openai/codex/` | Support |
@@ -260,6 +265,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/sandbox/sdk/` | Feature |
 | `internal/sandbox/worker/` | Feature |
 | `internal/skills/` | Feature |
+| `internal/sourcebuild/` | Support |
 | `internal/termcolor/` | Support |
 | `internal/title/` | Support |
 | `internal/tokcount/` | Core |

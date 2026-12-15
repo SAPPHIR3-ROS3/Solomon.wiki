@@ -10,7 +10,7 @@ configuration or recompiling.
 See [Custom welcome logo](user-guide--terminal-setup#custom-welcome-logo) for the format,
 size limits, and fallback behavior.
 
-Path: `~/.solomon/config.toml`. Schema: [`config.Root`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5daca9677a6714892d453be8c143bf80419aee37/internal/config/config.go).
+Path: `~/.solomon/config.toml`. Schema: [`config.Root`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/823d6c69a8f463763056f1cca5301eeceb66f7e9/internal/config/config.go).
 
 ### Agent permissions
 
@@ -39,7 +39,7 @@ On Linux and macOS the binary and parent directories must be root-owned and non-
 
 From an interactive elevated terminal, run the installed helper with `permission files user` to change the maximum or `permission files workspace default` to change the default. Lowering the maximum also lowers the default if needed. The helper displays both values before asking for confirmation and requires the signed current release online before saving. An interrupted or rejected change keeps the previous revision.
 
-To test permission changes with a local unsigned helper, run `SOLOMON_TEST_UNSIGNED_HELPER=1 make hot-install` on Linux. On Windows, run `make hot-install SOLOMON_TEST_UNSIGNED_HELPER=1` from PowerShell. This builds the helper from the current checkout and installs it with administrator authorization. Only that installed build can use the protected, digest-bound test marker to skip online release verification. Installing a signed helper removes the marker.
+All helper code lives under `cmd/solomonh/`: the entry point, the policy and its protected storage (`agentpermissions/`, which Solomon also reads), the protected installation and release verification (`install/`), and the Windows filtering service (`wfp/`). `make hot-install` installs the signed helper of the current release. To test changes under `cmd/solomonh/`, run `make unsigned-hot-install` on Linux or Windows: it performs the same installation, but builds the helper from the current checkout and installs it with administrator authorization (it sets `SOLOMON_TEST_UNSIGNED_HELPER=1`, which also works directly). Only that installed build can use the protected, digest-bound test marker to skip online release verification. Installing a signed helper removes the marker, so the next plain `make hot-install` replaces the local helper with the release's; use `make unsigned-hot-install` for every installation while working on the helper. Both work from a Solomon terminal, and the test mode is not passed on to the restarted daemon. Rebuilds started from Settings, `/rebuild` or `solomon server rebuild` have no terminal for the password prompt and never install a local helper.
 
 Solomon Desktop uses the same helper from **Settings → Access → Permissions**, with a native confirmation followed by system elevation. Linux desktop elevation requires a system polkit agent and `pkexec`. The browser settings view can display the policy; use the installed helper from an elevated administrator terminal if desktop elevation is unavailable. The approval assumes the system requires real user authorization for elevation and does not grant passwordless elevation to agent processes.
 
@@ -300,7 +300,7 @@ Sidecar env (set by Solomon at start): `CURSOR_API_PROXY_OBS=1` (structured prox
 
 Architecture (fail-closed layers, HTTP API, tool bridge, debug): **[Cursor integration](architecture--cursor-integration)**.
 
-Implementation paths: [`integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/5daca9677a6714892d453be8c143bf80419aee37/integrations/cursor), [`internal/integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/5daca9677a6714892d453be8c143bf80419aee37/internal/integrations/cursor).
+Implementation paths: [`integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/823d6c69a8f463763056f1cca5301eeceb66f7e9/integrations/cursor), [`internal/integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/823d6c69a8f463763056f1cca5301eeceb66f7e9/internal/integrations/cursor).
 
 You can edit the file directly, use first-run or `/onboard` (OpenAI or Anthropic Compatible API), or manage providers and models in the REPL with `/connect` and `/models`.
 
@@ -359,7 +359,7 @@ Commands such as `/configbackup`, `/update`, `/upgrade`, and `/version` do not a
 
 ### `[api_resilience]` (optional)
 
-Overrides defaults from [`EffectiveAPIResilience`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5daca9677a6714892d453be8c143bf80419aee37/internal/config/api_resilience.go). Omitted keys keep built-in defaults.
+Overrides defaults from [`EffectiveAPIResilience`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/823d6c69a8f463763056f1cca5301eeceb66f7e9/internal/config/api_resilience.go). Omitted keys keep built-in defaults.
 
 | Key | Default | Role |
 |-----|---------|------|
@@ -382,11 +382,11 @@ circuit_open_sec = 60
 
 ## Logs
 
-Directory: `~/.solomon/logs`. Seven-day retention; file-only logging by default ([`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5daca9677a6714892d453be8c143bf80419aee37/cmd/solomon/main.go)).
+Directory: `~/.solomon/logs`. Seven-day retention; file-only logging by default ([`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/823d6c69a8f463763056f1cca5301eeceb66f7e9/cmd/solomon/main.go)).
 
 ## Web search (`webSearch`)
 
-The **`webSearch`** tool uses **`web_search_engine`** from `config.toml`. If empty or omitted, **`duckduckgo`** remains the compatibility default during the migration. Set it to **`internal`** to use the Exa/Parallel router with the native CloakBrowser fallback; `fetchWeb` uses the corresponding MCP fetch adapters and native fallback. Per-call **`engine`** and **`extras`** override merged config ([`MergeWebSearchExtras`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5daca9677a6714892d453be8c143bf80419aee37/internal/agent/tools/web_search.go)).
+The **`webSearch`** tool uses **`web_search_engine`** from `config.toml`. If empty or omitted, **`duckduckgo`** remains the compatibility default during the migration. Set it to **`internal`** to use the Exa/Parallel router with the native CloakBrowser fallback; `fetchWeb` uses the corresponding MCP fetch adapters and native fallback. Per-call **`engine`** and **`extras`** override merged config ([`MergeWebSearchExtras`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/823d6c69a8f463763056f1cca5301eeceb66f7e9/internal/agent/tools/web_search.go)).
 
 Obscura is an optional backend. Solomon installers and upgrades never download
 it. If you install the `obscura` executable on Solomon's `PATH`, Solomon starts
@@ -432,7 +432,7 @@ tool is called.
 | **`searxng`** | **`web_search_base_url`** | Your SearxNG instance only; no public pool. Per-call **`extras.baseURL`** overrides. |
 | **`googlepse`** | **`web_search_api_key`** + **`web_search_cx`** | [Programmable Search Engine](https://developers.google.com/custom-search/v1/overview). **`maxResults`** capped at **10**. |
 | **`brave`** | **`web_search_api_key`** | Brave subscription token. Optional **`extras.apiKey`** per call. |
-| **`bing`** | **`web_search_api_key`** | Bing Web Search. Optional **`extras.endpoint`** on the tool call only (default in [`bing.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/5daca9677a6714892d453be8c143bf80419aee37/internal/search/bing.go)); no TOML mapping for endpoint. |
+| **`bing`** | **`web_search_api_key`** | Bing Web Search. Optional **`extras.endpoint`** on the tool call only (default in [`bing.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/823d6c69a8f463763056f1cca5301eeceb66f7e9/internal/search/bing.go)); no TOML mapping for endpoint. |
 
 Example snippets:
 
