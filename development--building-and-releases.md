@@ -11,7 +11,7 @@ CGO_ENABLED=1 go test ./... -count=1 -race -timeout 20m  # Linux CI parity
 go build ./cmd/solomon
 ```
 
-Same checks as [.github/workflows/release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e56c681361924ad701952eae23c5d44cacd92bf1/.github/workflows/release.yml), including `make check-docs`. The Linux matrix job enables CGO and the race detector; macOS and Windows run the non-race suite:
+Same checks as [.github/workflows/release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/.github/workflows/release.yml), including `make check-docs`. The Linux matrix job enables CGO and the race detector; macOS and Windows run the non-race suite:
 
 ```bash
 CGO_ENABLED=1 go test ./... -count=1 -race -timeout 20m
@@ -26,7 +26,7 @@ Strategy, helpers, and when to mock: **[Testing](development--testing)**. Featur
 
 ## Tests (quick reference)
 
-All tests live in [`test/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/e56c681361924ad701952eae23c5d44cacd92bf1/test), package `test`. Full guide: [Testing](development--testing).
+All tests live in [`test/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/07caf46302dcc82fc5c6bf831ddbafa2628e6987/test), package `test`. Full guide: [Testing](development--testing).
 
 ```bash
 go test ./... -count=1
@@ -60,7 +60,7 @@ Prefer regression tests in `test/` when fixing REPL, turn pipeline, or tool beha
 make build
 ```
 
-Produces `solomon` (Unix/macOS) or `solomon.exe` (Windows). `CGO_ENABLED=0` per [Makefile](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e56c681361924ad701952eae23c5d44cacd92bf1/Makefile).
+Produces `solomon` (Unix/macOS) or `solomon.exe` (Windows). `CGO_ENABLED=0` per [Makefile](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/Makefile).
 Builds from a non-tagged or dirty checkout carry a `<base>-dev-<commit>` version
 and are compared against the latest release commit before startup auto-update.
 Replacement requires two checks: the release must be proven to descend from the
@@ -119,9 +119,9 @@ their existing terminal. CI runs the runtime handoff tests on all three platform
 ## Application icon
 
 The shared icon is generated from the terminal and GUI Braille art in
-[`internal/logo/logo.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e56c681361924ad701952eae23c5d44cacd92bf1/internal/logo/logo.txt) and its color map in
-[`internal/logo/colors.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e56c681361924ad701952eae23c5d44cacd92bf1/internal/logo/colors.txt). The Go renderer is
-[`internal/logo/icon.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e56c681361924ad701952eae23c5d44cacd92bf1/internal/logo/icon.go). After editing either
+[`internal/logo/logo.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/internal/logo/logo.txt) and its color map in
+[`internal/logo/colors.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/internal/logo/colors.txt). The Go renderer is
+[`internal/logo/icon.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/internal/logo/icon.go). After editing either
 source file, run:
 
 ```bash
@@ -152,7 +152,7 @@ When the calendar year advances, create a new major module path (e.g. `.../Solom
 
 ### CI and calendar tags
 
-Push and pull requests run vet, test, and build ([release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e56c681361924ad701952eae23c5d44cacd92bf1/.github/workflows/release.yml)).
+Push and pull requests run vet, test, and build ([release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/.github/workflows/release.yml)).
 
 **Actions → Release → Run workflow** creates tag `vYYYY.MDD.N`, GitHub release assets, and a GitHub release.
 
@@ -179,7 +179,7 @@ because the Actions job forbids the process breakaway requested by older updater
 
 ### Helper revisions
 
-A push to `main` that changes `cmd/solomonh/` runs [helper-release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e56c681361924ad701952eae23c5d44cacd92bf1/.github/workflows/helper-release.yml) instead of a full release. It builds every platform's helper as revision `rN` of the current release (`solomonh-<tag>-rN-<os>-<arch>`), with the same `main.version` and a `main.revision` that `solomonh version` prints. The original assets stay in place, and the release's `checksums.txt` keeps every earlier line, so helpers installed from earlier revisions of that release still verify. Only the new lines are appended and the manifest is signed again. A push whose helper sources match the release tag publishes nothing while no revision exists.
+A push to `main` that changes `cmd/solomonh/` runs [helper-release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/.github/workflows/helper-release.yml) instead of a full release. It builds every platform's helper as revision `rN` of the current release (`solomonh-<tag>-rN-<os>-<arch>`), with the same `main.version` and a `main.revision` that `solomonh version` prints. The original assets stay in place, and the release's `checksums.txt` keeps every earlier line, so helpers installed from earlier revisions of that release still verify. Only the new lines are appended and the manifest is signed again. A push whose helper sources match the release tag publishes nothing while no revision exists.
 
 The workflow tests the helper on Linux, Windows and macOS, saves the previous signed manifest as an artifact and publishes the assets before the manifest. Smoke checks on each platform wait for the new revision, verify its download and `version`, install it through the client code path and check it is reported as current. If publishing or any smoke check fails, the rollback job restores the saved manifest and deletes that revision's assets. Clients stop accepting the revision as soon as the manifest is restored. The rollback then downloads the manifest again and fails loudly if it is unsigned or still lists the revision.
 

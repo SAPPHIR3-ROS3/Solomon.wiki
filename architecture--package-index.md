@@ -86,17 +86,20 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/sandbox/host/` | wazero host module, SDK RPC bridge | [Plan vs build](architecture--plan-vs-build) |
 | `internal/sandbox/ipc/` | JSON line protocol for worker ↔ parent | [Plan vs build](architecture--plan-vs-build) |
 | `internal/sandbox/parent/` | Spawn and drive `sandbox-worker` subprocess | [Plan vs build](architecture--plan-vs-build) |
-| `internal/sandbox/run/` | wazero runtime, WASM module cache | [Plan vs build](architecture--plan-vs-build) |
+| `internal/sandbox/run/` | wazero runtime, WASM module cache, `sdk.Parallel` branches and shared store | [Plan vs build](architecture--plan-vs-build) |
 | `internal/sandbox/sdk/` | Script-facing API (`ReadFile`, `Shell`, …) | [Plan vs build](architecture--plan-vs-build) |
 | `internal/sandbox/worker/` | `solomon sandbox-worker` serve loop | [Plan vs build](architecture--plan-vs-build) |
 | `internal/tooloutput/` | Tool result truncation and spill to `temp/` | [Supporting packages](architecture--supporting-packages) |
 | `internal/tooloutput/process/` | Cross-process temp cleanup coordination | [Supporting packages](architecture--supporting-packages) |
+| `internal/imagegen/` | Image generation through provider image APIs and project storage | [LLM layer](architecture--llm-layer) |
+| `internal/widgets/` | Chat widgets: hashed copies of media shown inside replies | [Sessions and storage](architecture--sessions-and-storage) |
 | `internal/imagepreview/` | Fractional block image rendering | [Image previews](user-guide--image-previews) |
 | `internal/mediaartifact/` | Media descriptors and persistent snapshots | [Image previews](user-guide--image-previews) |
 | `internal/pdfinspect/` | PDF analysis, rendering, extraction, and editing with embedded PDFium WebAssembly | [Native tools](architecture--native-tools) |
-| `internal/terminalmedia/` | Terminal media presentation | [Image previews](user-guide--image-previews) |
+| `internal/terminalmedia/` | Terminal media presentation, widget strips and carousel | [Image previews](user-guide--image-previews) |
 | `internal/isolation/` | Native and OCI process isolation backends | [Usage permissions](architecture--usage) |
 | `internal/usage/` | Usage levels and exact-action approvals | [Usage permissions](architecture--usage) |
+| `internal/approvalwait/` | Context hook that reports when a tool call is waiting for a user approval | [Usage permissions](architecture--usage) |
 | `internal/mcp/` | MCP client manager and OpenAI adapter | [MCP integration](architecture--mcp-integration) |
 | `internal/cloak/` | Go-owned native CloakBrowser client and minimal official Playwright shim | [MCP integration](architecture--mcp-integration#native-cloakbrowser-fallback) |
 | `internal/skills/` | Skill registry, install, search | [Skills and slash](architecture--skills-and-slash) |
@@ -129,6 +132,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/lifecycle/` | Linux, Windows and macOS daemon/client update coordination and recovery | [Building and releases](development--building-and-releases) |
 | `internal/sourcebuild/` | Detached `make hot-install` coordinator for rebuilding a running Solomon from a source checkout | [Building and releases](development--building-and-releases#rebuild-from-inside-solomon) |
 | `internal/logging/` | File logs under `~/.solomon/logs` | [Supporting packages](architecture--supporting-packages) |
+| `internal/fifolock/` | Context-aware mutexes that serve waiters in arrival order | [Agent turn pipeline](architecture--agent-turn-pipeline#tool-call-batches) |
 | `internal/support/` | Daemon-independent anonymous diagnostic report for `solomon support`; `launcher/` runs it as a separate process | [Local server](architecture--server#lifecycle) |
 | `internal/memoryprofile/` | Bounded anonymous memory metrics for the daemon and verified Solomon desktop processes | [Memory diagnostics](development--memory-diagnostics) |
 | `internal/termcolor/` | Lipgloss palette, usage line, `NO_COLOR` | [Supporting packages](architecture--supporting-packages) |
@@ -165,7 +169,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e56c681361924ad701952eae23c5d44cacd92bf1/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e56c681361924ad701952eae23c5d44cacd92bf1/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -210,6 +214,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/agent/slash/` | Feature |
 | `internal/agent/toolenv/` | Feature |
 | `internal/agent/tools/` | Feature |
+| `internal/approvalwait/` | Feature |
 | `internal/atmention/` | Feature |
 | `internal/auth/anthropic/claude/` | Support |
 | `internal/auth/openai/codex/` | Support |
@@ -222,8 +227,10 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/database/` | Core |
 | `internal/desktopgit/` | Support |
 | `internal/docs/` | Feature |
+| `internal/fifolock/` | Support |
 | `internal/filechanges/` | Feature |
 | `internal/gitignore/` | Feature |
+| `internal/imagegen/` | Feature |
 | `internal/instructions/` | Feature |
 | `internal/integrations/claude/` | Integration |
 | `internal/integrations/cursor/` | Integration |
@@ -280,6 +287,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/webbridge/tunnel/` | Feature |
 | `internal/webfetch/` | Support |
 | `internal/weblimit/` | Support |
+| `internal/widgets/` | Feature |
 | `internal/tooling/` | Feature |
 | `internal/tooloutput/` | Feature |
 | `internal/tooloutput/process/` | Feature |
