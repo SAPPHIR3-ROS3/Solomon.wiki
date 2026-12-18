@@ -123,6 +123,8 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/gitignore/` | `.gitignore` matcher for `find` | [Native tools](architecture--native-tools) |
 | `internal/atmention/` | `@` file/folder tags and picker scoring | [Runtime — REPL](architecture--runtime-repl) |
 | `internal/docs/` | Embedded docs corpus, BM25 retrieval for `docsRetrieval` and `/docs` | [Supporting packages](architecture--supporting-packages) |
+| `internal/bm25/` | BM25 tokenizer and ranking shared by docs and skill search | [Supporting packages](architecture--supporting-packages) |
+| `internal/versionkey/` | Numeric version keys extracted from model and release names | [Supporting packages](architecture--supporting-packages) |
 
 ## Support
 
@@ -169,7 +171,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -219,6 +221,8 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/auth/anthropic/claude/` | Support |
 | `internal/auth/openai/codex/` | Support |
 | `internal/auth/openai/codex/chat/` | Support |
+| `internal/bm25/` | Support |
+| `internal/versionkey/` | Support |
 | `internal/chatstore/` | Core |
 | `internal/checkpoint/` | Feature |
 | `internal/checkpoint/staging/` | Feature |

@@ -155,15 +155,15 @@ detector failure that occurred when `ResearchStatus` read a `JobRecord` while
 
 | Area | Entry point |
 |------|-------------|
-| Job lifecycle | [`internal/research/job.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/research/job.go) |
-| Engine rounds and synthesis | [`internal/research/engine.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/research/engine.go) |
-| Web routing | [`internal/research/web.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/research/web.go), [`internal/search/router.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/search/router.go), [`internal/webfetch/router.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/webfetch/router.go) |
-| Runtime callbacks | [`internal/agent/runtime/researchmanager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/agent/runtime/researchmanager.go) |
-| Native tool handlers | [`internal/agent/tools/deep_research.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/agent/tools/deep_research.go), [`internal/agent/tools/research_status.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/agent/tools/research_status.go) |
-| Slash command | [`internal/agent/commands/research.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/agent/commands/research.go) |
-| HTTP project API | [`internal/server/project_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/server/project_api.go) |
-| HTML renderer | [`internal/research/html/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/research/html) |
-| Cross-surface regression | [`test/web_surfaces_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/test/web_surfaces_test.go) |
+| Job lifecycle | [`internal/research/job.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/research/job.go) |
+| Engine rounds and synthesis | [`internal/research/engine.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/research/engine.go) |
+| Web routing | [`internal/research/web.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/research/web.go), [`internal/search/router.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/search/router.go), [`internal/webfetch/router.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/webfetch/router.go) |
+| Runtime callbacks | [`internal/agent/runtime/researchmanager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/agent/runtime/researchmanager.go) |
+| Native tool handlers | [`internal/agent/tools/deep_research.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/agent/tools/deep_research.go), [`internal/agent/tools/research_status.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/agent/tools/research_status.go) |
+| Slash command | [`internal/agent/commands/research.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/agent/commands/research.go) |
+| HTTP project API | [`internal/server/project_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/server/project_api.go) |
+| HTML renderer | [`internal/research/html/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/internal/research/html) |
+| Cross-surface regression | [`test/web_surfaces_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/c6888e4b9e4e26261f3ff49ba9ac34b682ac6e5e/test/web_surfaces_test.go) |
 
 ## See also
 
