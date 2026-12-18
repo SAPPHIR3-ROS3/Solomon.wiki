@@ -82,9 +82,9 @@ See [Data layout](user-guide--data-layout) for the full `~/.solomon` tree diagra
 
 ## Widgets
 
-The deferred `createWidget` tool copies local files into `chats/<chat>/widgets/files/` (named by SHA-256) and records the widget in `chats/<chat>/widgets/widgets.json` with its type (inferred from the items, which must all be the same kind of media: image, video, audio or 3D, otherwise creation fails; only images are supported so far and make a `gallery`), title, creation time and items (source path, MIME, size, dimensions, SHA-256). The widget ID is the first 8 hex digits of the SHA-256 of the widget JSON; on a collision within the chat a zero byte is appended to the hashed input until the ID is unique. Widgets belong to the root conversation, so subagents resolve to it through [`widgets.RootChat`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/internal/widgets/root.go). They move when a placeholder chat gets its final ID and are deleted with the chat.
+The deferred `createWidget` tool copies local files into `chats/<chat>/widgets/files/` (named by SHA-256) and records the widget in `chats/<chat>/widgets/widgets.json` with its type (inferred from the items, which must all be the same kind of media: image, video, audio or 3D, otherwise creation fails; only images are supported so far and make a `gallery`), title, creation time and items (source path, MIME, size, dimensions, SHA-256). The widget ID is the first 8 hex digits of the SHA-256 of the widget JSON; on a collision within the chat a zero byte is appended to the hashed input until the ID is unique. Widgets belong to the root conversation, so subagents resolve to it through [`widgets.RootChat`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/widgets/root.go). They move when a placeholder chat gets its final ID and are deleted with the chat.
 
-The agent shows a widget by writing a fenced block with language `widget` and the ID as its only line. The GUI renders it in place from `GET /chats/{chat}/widgets/{id}` and serves items from `/chats/{chat}/widgets/{id}/{index}`. Every read re-hashes the stored copy; a widget whose files changed is reported invalid and must be created again. In the terminal, [`terminalmedia.WidgetWriter`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/internal/terminalmedia/widget_writer.go) wraps the streamed reply and replaces each top-level widget block with a thumbnail strip, and `/widget <id> [n]` opens a fullscreen carousel (see [Image previews](user-guide--image-previews#widgets)).
+The agent shows a widget by writing a fenced block with language `widget` and the ID as its only line. The GUI renders it in place from `GET /chats/{chat}/widgets/{id}` and serves items from `/chats/{chat}/widgets/{id}/{index}`. Every read re-hashes the stored copy; a widget whose files changed is reported invalid and must be created again. In the terminal, [`terminalmedia.WidgetWriter`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/terminalmedia/widget_writer.go) wraps the streamed reply and replaces each top-level widget block with a thumbnail strip, and `/widget <id> [n]` opens a fullscreen carousel (see [Image previews](user-guide--image-previews#widgets)).
 
 ## Extension points
 
@@ -93,10 +93,10 @@ The agent shows a widget by writing a fenced block with language `widget` and th
 
 ## Related code
 
-- [`internal/chatstore/store.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/internal/chatstore/store.go)
-- [`internal/chatstore/subsession.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/internal/chatstore/subsession.go)
-- [`internal/agent/subagent/registry.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/internal/agent/subagent/registry.go)
-- [`internal/project/project.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07caf46302dcc82fc5c6bf831ddbafa2628e6987/internal/project/project.go)
+- [`internal/chatstore/store.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/chatstore/store.go)
+- [`internal/chatstore/subsession.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/chatstore/subsession.go)
+- [`internal/agent/subagent/registry.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/agent/subagent/registry.go)
+- [`internal/project/project.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fc5a513e7cd9285fd4970ca5e4954de979d3ac5d/internal/project/project.go)
 
 ## See also
 
