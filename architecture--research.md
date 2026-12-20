@@ -106,6 +106,9 @@ Each run performs the following high-level work:
    counted from provider usage, or estimated when the provider reports none.
 6. Write the report once from the ledger and evidence, answer per perspective
    when the question is vague, render it as HTML and ensure a TL;DR section.
+   The HTML uses the report heading as page title, adds a contents list for
+   longer reports, highlights the TL;DR, and lists sources with their domain
+   and how often the report cites them.
 
 The user-facing limits are configured in `config.toml`:
 
@@ -142,7 +145,15 @@ the current process.
 Every normalized result carries provider/adapter, fallback, and attempt
 metadata where the backend supports it. The research engine also stores URL
 attempt outcomes such as fetch failure, empty content, extraction failure,
-low-quality content, and successful extraction.
+low-quality content, robots.txt blocks, and successful extraction.
+
+Pages fetched directly by Solomon follow the host's `robots.txt` (the
+`solomon` group, otherwise `*`; longest match wins, `*` and `$` supported) and
+wait at least one second between requests to the same host, or the declared
+`Crawl-delay` up to ten seconds. A missing or unreadable `robots.txt` allows
+the fetch. Under per-link web approval the check is skipped, since every page
+is approved by the user. Pages fetched through the `internal` routers are left
+to the providers.
 
 ## Persistence and concurrency
 
@@ -169,16 +180,16 @@ detector failure that occurred when `ResearchStatus` read a `JobRecord` while
 
 | Area | Entry point |
 |------|-------------|
-| Job lifecycle | [`internal/research/job.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/research/job.go) |
-| Engine rounds | [`internal/research/engine.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/research/engine.go), [`internal/research/round.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/research/round.go), [`internal/research/queries.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/research/queries.go) |
-| Claims, options and report | [`internal/research/ledger.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/research/ledger.go), [`internal/research/options.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/research/options.go), [`internal/research/report.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/research/report.go) |
-| Web routing | [`internal/research/web.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/research/web.go), [`internal/search/router.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/search/router.go), [`internal/webfetch/router.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/webfetch/router.go) |
-| Runtime callbacks | [`internal/agent/runtime/researchmanager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/agent/runtime/researchmanager.go) |
-| Native tool handlers | [`internal/agent/tools/deep_research.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/agent/tools/deep_research.go), [`internal/agent/tools/research_status.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/agent/tools/research_status.go) |
-| Slash command | [`internal/agent/commands/research.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/agent/commands/research.go) |
-| HTTP project API | [`internal/server/project_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/internal/server/project_api.go) |
-| HTML renderer | [`internal/research/html/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/1f62201f21136a1381c03b8a309268a458b2c246/internal/research/html) |
-| Cross-surface regression | [`test/web_surfaces_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1f62201f21136a1381c03b8a309268a458b2c246/test/web_surfaces_test.go) |
+| Job lifecycle | [`internal/research/job.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/research/job.go) |
+| Engine rounds | [`internal/research/engine.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/research/engine.go), [`internal/research/round.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/research/round.go), [`internal/research/queries.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/research/queries.go) |
+| Claims, options and report | [`internal/research/ledger.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/research/ledger.go), [`internal/research/options.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/research/options.go), [`internal/research/report.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/research/report.go) |
+| Web routing | [`internal/research/web.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/research/web.go), [`internal/research/politeness.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/research/politeness.go), [`internal/webfetch/robots.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/webfetch/robots.go), [`internal/search/router.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/search/router.go), [`internal/webfetch/router.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/webfetch/router.go) |
+| Runtime callbacks | [`internal/agent/runtime/researchmanager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/agent/runtime/researchmanager.go) |
+| Native tool handlers | [`internal/agent/tools/deep_research.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/agent/tools/deep_research.go), [`internal/agent/tools/research_status.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/agent/tools/research_status.go) |
+| Slash command | [`internal/agent/commands/research.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/agent/commands/research.go) |
+| HTTP project API | [`internal/server/project_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/server/project_api.go) |
+| HTML renderer | [`internal/research/html/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/internal/research/html) |
+| Cross-surface regression | [`test/web_surfaces_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/1ee8a46f0c863887db8c6a72e4403b5f2623cbbd/test/web_surfaces_test.go) |
 
 ## See also
 
