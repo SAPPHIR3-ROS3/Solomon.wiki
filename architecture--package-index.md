@@ -138,6 +138,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/fifolock/` | Context-aware mutexes that serve waiters in arrival order | [Agent turn pipeline](architecture--agent-turn-pipeline#tool-call-batches) |
 | `internal/support/` | Daemon-independent anonymous diagnostic report for `solomon support`; `launcher/` runs it as a separate process | [Local server](architecture--server#lifecycle) |
 | `internal/memoryprofile/` | Bounded anonymous memory metrics for the daemon and verified Solomon desktop processes | [Memory diagnostics](development--memory-diagnostics) |
+| `internal/systemlanguage/` | Detects the operating system language used as the default reply language | [Configuration](user-guide--configuration) |
 | `internal/termcolor/` | Lipgloss palette, usage line, `NO_COLOR` | [Supporting packages](architecture--supporting-packages) |
 | `internal/clipboard/` | Cross-platform image paste in REPL | [Supporting packages](architecture--supporting-packages) |
 | `internal/programming/` | Language server command discovery, automatic server catalog and protocol message framing | [Local server](architecture--server) |
@@ -172,7 +173,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/777805b673f7b09e62def60577133d0ac6ad0e62/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/777805b673f7b09e62def60577133d0ac6ad0e62/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/cdb2d5835873a9164cbc0d863e11f4a060be3c92/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/cdb2d5835873a9164cbc0d863e11f4a060be3c92/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -284,6 +285,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/sandbox/worker/` | Feature |
 | `internal/skills/` | Feature |
 | `internal/sourcebuild/` | Support |
+| `internal/systemlanguage/` | Support |
 | `internal/termcolor/` | Support |
 | `internal/title/` | Support |
 | `internal/tokcount/` | Core |
