@@ -10,7 +10,7 @@ configuration or recompiling.
 See [Custom welcome logo](user-guide--terminal-setup#custom-welcome-logo) for the format,
 size limits, and fallback behavior.
 
-Path: `~/.solomon/config.toml`. Schema: [`config.Root`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/169b44f16907086fa6d9623279e73097dd069d12/internal/config/config.go).
+Path: `~/.solomon/config.toml`. Schema: [`config.Root`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/777805b673f7b09e62def60577133d0ac6ad0e62/internal/config/config.go).
 
 ### Agent permissions
 
@@ -65,7 +65,7 @@ Solomon Desktop uses the same helper from **Settings → Access → Permissions*
 | `show_thinking`, `show_usage_stats` | Streams / footer |
 | `[tools].legacy`, `[tools].legacy_force` | Legacy XML tool calling (global); see below |
 | `[tools].cursor_internal_tools` | **Deprecated** — always normalized to `false`; `/cursortools off` confirms; see [Cursor integration](#cursor-integration-tool-execution) |
-| `response_language` | Default reply language |
+| `response_language` | Reply language; when empty, follows the system language (English if it cannot be detected) |
 | `compaction_threshold_tokens` | Auto compaction threshold |
 | `tool_output.max_bytes`, `tool_output.max_lines` | Tool result truncation before LLM (defaults 65536 / 2048) |
 | `web_search_engine` | Default engine for the **`webSearch`** tool and native `fetchWeb` backend selection (omit for `duckduckgo`) |
@@ -316,7 +316,7 @@ Sidecar env (set by Solomon at start): `CURSOR_API_PROXY_OBS=1` (structured prox
 
 Architecture (fail-closed layers, HTTP API, tool bridge, debug): **[Cursor integration](architecture--cursor-integration)**.
 
-Implementation paths: [`integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/169b44f16907086fa6d9623279e73097dd069d12/integrations/cursor), [`internal/integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/169b44f16907086fa6d9623279e73097dd069d12/internal/integrations/cursor).
+Implementation paths: [`integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/777805b673f7b09e62def60577133d0ac6ad0e62/integrations/cursor), [`internal/integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/777805b673f7b09e62def60577133d0ac6ad0e62/internal/integrations/cursor).
 
 You can edit the file directly, use first-run or `/onboard` (OpenAI or Anthropic Compatible API), or manage providers and models in the REPL with `/connect` and `/models`.
 
@@ -357,7 +357,7 @@ Many slash commands write back to `config.toml` on save:
 | Slash command | Config field | Notes |
 |---------------|--------------|-------|
 | `/name` | `user_name` | `/name clear` removes |
-| `/language` | `response_language` | `/language clear` resets to English; custom rules and instruction files may stay in another language — see [Project instructions](user-guide--project-instructions) |
+| `/language` | `response_language` | `/language clear` resets to the system language; custom rules and instruction files may stay in another language — see [Project instructions](user-guide--project-instructions) |
 | `/reasoning` | `reasoning_effort` | Main chat default |
 | `/reasoning subagent [level\|reset]` | `subagent_reasoning_effort` | Show or save the subagent default, or reset it to the built-in default (`none`); a per-run `reasoningEffort` takes precedence |
 | `/thinking` | `show_thinking` | Streamed reasoning preview |
@@ -376,7 +376,7 @@ Commands such as `/configbackup`, `/update`, `/upgrade`, and `/version` do not a
 
 ### `[api_resilience]` (optional)
 
-Overrides defaults from [`EffectiveAPIResilience`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/169b44f16907086fa6d9623279e73097dd069d12/internal/config/api_resilience.go). Omitted keys keep built-in defaults.
+Overrides defaults from [`EffectiveAPIResilience`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/777805b673f7b09e62def60577133d0ac6ad0e62/internal/config/api_resilience.go). Omitted keys keep built-in defaults.
 
 | Key | Default | Role |
 |-----|---------|------|
@@ -399,11 +399,11 @@ circuit_open_sec = 60
 
 ## Logs
 
-Directory: `~/.solomon/logs`. Seven-day retention; file-only logging by default ([`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/169b44f16907086fa6d9623279e73097dd069d12/cmd/solomon/main.go)).
+Directory: `~/.solomon/logs`. Seven-day retention; file-only logging by default ([`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/777805b673f7b09e62def60577133d0ac6ad0e62/cmd/solomon/main.go)).
 
 ## Web search (`webSearch`)
 
-The **`webSearch`** tool uses **`web_search_engine`** from `config.toml`. If empty or omitted, **`duckduckgo`** remains the compatibility default during the migration. Set it to **`internal`** to use the Exa/Parallel router with the native CloakBrowser fallback; `fetchWeb` uses the corresponding MCP fetch adapters and native fallback. Per-call **`engine`** and **`extras`** override merged config ([`MergeWebSearchExtras`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/169b44f16907086fa6d9623279e73097dd069d12/internal/agent/tools/web_search.go)).
+The **`webSearch`** tool uses **`web_search_engine`** from `config.toml`. If empty or omitted, **`duckduckgo`** remains the compatibility default during the migration. Set it to **`internal`** to use the Exa/Parallel router with the native CloakBrowser fallback; `fetchWeb` uses the corresponding MCP fetch adapters and native fallback. Per-call **`engine`** and **`extras`** override merged config ([`MergeWebSearchExtras`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/777805b673f7b09e62def60577133d0ac6ad0e62/internal/agent/tools/web_search.go)).
 
 Obscura is an optional backend. Solomon installers and upgrades never download
 it. If you install the `obscura` executable on Solomon's `PATH`, Solomon starts
@@ -449,7 +449,7 @@ tool is called.
 | **`searxng`** | **`web_search_base_url`** | Your SearxNG instance only; no public pool. Per-call **`extras.baseURL`** overrides. |
 | **`googlepse`** | **`web_search_api_key`** + **`web_search_cx`** | [Programmable Search Engine](https://developers.google.com/custom-search/v1/overview). **`maxResults`** capped at **10**. |
 | **`brave`** | **`web_search_api_key`** | Brave subscription token. Optional **`extras.apiKey`** per call. |
-| **`bing`** | **`web_search_api_key`** | Bing Web Search. Optional **`extras.endpoint`** on the tool call only (default in [`bing.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/169b44f16907086fa6d9623279e73097dd069d12/internal/search/bing.go)); no TOML mapping for endpoint. |
+| **`bing`** | **`web_search_api_key`** | Bing Web Search. Optional **`extras.endpoint`** on the tool call only (default in [`bing.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/777805b673f7b09e62def60577133d0ac6ad0e62/internal/search/bing.go)); no TOML mapping for endpoint. |
 
 Example snippets:
 
