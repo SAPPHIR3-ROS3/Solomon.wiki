@@ -63,7 +63,7 @@ Il pulsante della GUI compare solo quando la release pubblicata supera la versio
 
 ## Transcript osservabile nella GUI
 
-La GUI usa una superficie di transcript condivisa per le chat reali. Il renderer è in [`gui/src/chat/ChatView.tsx`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a3ed6db68ff05f70f861ec7093fcc348bde4b90a/gui/src/chat/ChatView.tsx) e riceve i messaggi e gli eventi streaming dal client collegato al daemon.
+La GUI usa una superficie di transcript condivisa per le chat reali. Il renderer è in [`gui/src/chat/ChatView.tsx`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/gui/src/chat/ChatView.tsx) e riceve i messaggi e gli eventi streaming dal client collegato al daemon.
 
 La superficie mostra:
 
@@ -126,6 +126,10 @@ delle modifiche; nel terminale `/changes` alterna la stessa preferenza persisten
 (`show_file_changes` nel file di configurazione). È attivo per impostazione predefinita.
 Le impostazioni della GUI vengono lette dai nuovi processi CLI; `/changes`
 aggiorna direttamente il terminale corrente.
+
+I file oltre 16 MiB compaiono nel riepilogo come binari, senza conteggio delle
+righe. Le cartelle fuori da Git con più di 10.000 elementi o 256 MiB di file
+da confrontare vengono escluse, per non rallentare i comandi.
 
 Dopo i turni che modificano file, la GUI mostra un riquadro con cartelle
 espandibili e un pulsante Open diff per i contributi della chat. Nel terminale

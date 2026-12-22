@@ -91,7 +91,8 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/sandbox/worker/` | `solomon sandbox-worker` serve loop | [Plan vs build](architecture--plan-vs-build) |
 | `internal/tooloutput/` | Tool result truncation and spill to `temp/` | [Supporting packages](architecture--supporting-packages) |
 | `internal/tooloutput/process/` | Cross-process temp cleanup coordination | [Supporting packages](architecture--supporting-packages) |
-| `internal/imagegen/` | Image generation through provider image APIs and project storage | [LLM layer](architecture--llm-layer) |
+| `internal/imagegen/` | Image generation through provider image APIs | [LLM layer](architecture--llm-layer) |
+| `internal/videogen/` | Video generation through asynchronous video APIs and video model detection | [LLM layer](architecture--llm-layer) |
 | `internal/widgets/` | Chat widgets: hashed copies of media shown inside replies | [Sessions and storage](architecture--sessions-and-storage) |
 | `internal/imagepreview/` | Fractional block image rendering | [Image previews](user-guide--image-previews) |
 | `internal/mediaartifact/` | Media descriptors and persistent snapshots | [Image previews](user-guide--image-previews) |
@@ -173,7 +174,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a3ed6db68ff05f70f861ec7093fcc348bde4b90a/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a3ed6db68ff05f70f861ec7093fcc348bde4b90a/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -237,6 +238,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/filechanges/` | Feature |
 | `internal/gitignore/` | Feature |
 | `internal/imagegen/` | Feature |
+| `internal/videogen/` | Feature |
 | `internal/instructions/` | Feature |
 | `internal/integrations/claude/` | Integration |
 | `internal/integrations/cursor/` | Integration |
