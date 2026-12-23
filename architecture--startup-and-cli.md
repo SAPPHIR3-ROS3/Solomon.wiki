@@ -70,6 +70,7 @@ flowchart LR
 Before initial setup, `main` handles:
 
 - `solomon server ...` → detached local server lifecycle; does not load provider configuration
+- `solomon debug profile` → captures daemon profiles; see [Profiling](development--profiling)
 - `solomon add ...` → `commands.Add` with `project.Resolve` deps
 - `solomon remove skill <name>` → `commands.Remove`
 - `solomon exec` / `solomon temp exec` → `runExecCLI` (human or `--json` / `--jsonl`; readline skipped in machine mode; **no** `StartupTemplates` — use interactive REPL to accept template edits)
@@ -85,7 +86,7 @@ After runtime construction (REPL path only):
 
 - default — `solomon` attaches to a daemon-owned PTY running `Runtime.Run`
 - `solomon tui [directory]` / `solomon attach [directory]` — explicit aliases for the same client
-- REPL `/temp` — ephemeral in-memory chat ([`commands.TempChat`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4ab83a3253c871bc4734ad05f93f7a46466fc224/internal/agent/commands/resume.go))
+- REPL `/temp` — ephemeral in-memory chat ([`commands.TempChat`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/52c359ce9a058f6b719851edb170fbac55353a9b/internal/agent/commands/resume.go))
 
 ## Session construction at boot
 
@@ -98,9 +99,9 @@ After runtime construction (REPL path only):
 
 ## Related code
 
-- [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4ab83a3253c871bc4734ad05f93f7a46466fc224/cmd/solomon/main.go)
-- [`internal/config/config.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4ab83a3253c871bc4734ad05f93f7a46466fc224/internal/config/config.go)
-- [`internal/project/project.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4ab83a3253c871bc4734ad05f93f7a46466fc224/internal/project/project.go)
+- [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/52c359ce9a058f6b719851edb170fbac55353a9b/cmd/solomon/main.go)
+- [`internal/config/config.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/52c359ce9a058f6b719851edb170fbac55353a9b/internal/config/config.go)
+- [`internal/project/project.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/52c359ce9a058f6b719851edb170fbac55353a9b/internal/project/project.go)
 
 ## See also
 

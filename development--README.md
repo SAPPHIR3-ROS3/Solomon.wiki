@@ -11,6 +11,7 @@ How to build, test, and tag Solomon from source.
 | [building-and-releases.md](development--building-and-releases) | `go vet`, build, release workflow, CI |
 | [testing.md](development--testing) | Test layout, pyramid, helpers, when to mock |
 | [chat-performance.md](development--chat-performance) | In-app thread timings and reproducible navigation benchmark |
+| [profiling.md](development--profiling) | CPU, memory and lock profiles of the daemon |
 | [cookbook.md](development--cookbook) | Recipes: slash, tools, REPL, providers, Cursor |
 | [ci-github-actions.example.yml](development/ci-github-actions.example.yml) | Example workflow: `--jsonl` stream and `--json` report |
 
