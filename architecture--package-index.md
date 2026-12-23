@@ -97,6 +97,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/tooloutput/process/` | Cross-process temp cleanup coordination | [Supporting packages](architecture--supporting-packages) |
 | `internal/imagegen/` | Image generation through provider image APIs | [LLM layer](architecture--llm-layer) |
 | `internal/videogen/` | Video generation through asynchronous video APIs and video model detection | [LLM layer](architecture--llm-layer) |
+| `internal/widgets/pages/` | HTML pages for charts, forms, mockups, calculators, explainers and comparisons | [Sessions and storage](architecture--sessions-and-storage#ready-made-pages) |
 | `internal/widgets/` | Chat widgets: hashed copies of media shown inside replies | [Sessions and storage](architecture--sessions-and-storage) |
 | `internal/imagepreview/` | Fractional block image rendering | [Image previews](user-guide--image-previews) |
 | `internal/mediaartifact/` | Media descriptors and persistent snapshots | [Image previews](user-guide--image-previews) |
@@ -184,7 +185,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/b39136f11a9932d8ddbe610262002746312c5c09/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/b39136f11a9932d8ddbe610262002746312c5c09/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/22d7218245bba80eab273e7a4bde7fa826b77ff1/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/22d7218245bba80eab273e7a4bde7fa826b77ff1/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -316,6 +317,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/webfetch/` | Support |
 | `internal/weblimit/` | Support |
 | `internal/widgets/` | Feature |
+| `internal/widgets/pages/` | Feature |
 | `internal/tooling/` | Feature |
 | `internal/tooloutput/` | Feature |
 | `internal/tooloutput/process/` | Feature |
