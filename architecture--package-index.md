@@ -34,6 +34,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/server/customization/` | Customization HTTP APIs for rules, skills, models, and agents | [Local server](architecture--server) |
 | `internal/server/httpx/` | Shared HTTP request decoding and response helpers | [Local server](architecture--server) |
 | `internal/server/quota/` | Provider quota parsing and reset APIs | [Local server](architecture--server) |
+| `internal/server/quota/announced/` | Announced ChatGPT reset tracking and source agreement | [Local server](architecture--server) |
 | `internal/server/sleepinhibitor/` | Platform sleep inhibition during active runs | [Local server](architecture--server) |
 | `internal/server/terminal/` | Terminal sessions, process adapters, and HTTP endpoints | [Local server](architecture--server) |
 | `internal/server/clone/` | Git repository cloning and discovery of GitHub, Git credential helper, and SSH identities | [Local server](architecture--server) |
@@ -183,7 +184,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9d90b4c67fa541ba3c6a2e36b65f784f59a97140/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9d90b4c67fa541ba3c6a2e36b65f784f59a97140/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/b39136f11a9932d8ddbe610262002746312c5c09/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/b39136f11a9932d8ddbe610262002746312c5c09/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
