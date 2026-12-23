@@ -4,7 +4,7 @@ How to install Solomon and ensure `solomon` is on your shell `PATH`.
 
 ## Requirements
 
-- [Go](https://go.dev/) **1.27.3+** ([`go.mod`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/b635818edb4c22d4e81291409eac0fef8efee30d/go.mod))
+- [Go](https://go.dev/) **1.27.3+** ([`go.mod`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/25a7526b08d057577ee4254b929a943e070f3f46/go.mod))
 - Node.js **22+** and npm for the native CloakBrowser fallback (the standard installer ensures them)
 - Network access for `go install` or the install script
 - Desktop runtime: WebView2 on Windows; GTK3 and WebKit2GTK 4.1 on Linux.

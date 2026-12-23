@@ -154,7 +154,10 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/peercred/` | Process and user at the other end of a Unix socket | [Vault](architecture--vault) |
 | `internal/childproc/` | Starts ordinary child processes when the daemon is hardened: with the user token on Windows, from the readable copy on Linux | [Vault](architecture--vault#hardening) |
 | `internal/clipboard/` | Cross-platform image paste in REPL | [Supporting packages](architecture--supporting-packages) |
-| `internal/programming/` | Language server command discovery, automatic server catalog and protocol message framing | [Local server](architecture--server) |
+| `internal/programming/` | Language server command discovery, automatic server catalog, language identification, protocol message framing and suggested command line checkers and formatters | [Local server](architecture--server) |
+| `internal/programming/broker/` | The daemon's single pool of language servers: agent queries, editor connections, approval and sandboxed start | [Native tools](architecture--native-tools#language-server) |
+| `internal/programming/session/` | Persistent language server sessions shared by editors and the agent: document sync, unsaved buffers, queries, diagnostics and workspace edits | [Native tools](architecture--native-tools#language-server) |
+| `internal/programming/textual/` | Approximate declarations, documentation, callers, implementations and name occurrences from source text, used without a language server | [Native tools](architecture--native-tools#text-fallback) |
 | `internal/desktopgit/` | Machine-readable Git history and status parsing for the desktop bridge | [Supporting packages](architecture--supporting-packages) |
 | `internal/title/` | Chat title slug and LLM refinement | [Supporting packages](architecture--supporting-packages) |
 | `internal/modelsapi/` | List models from provider API | [Supporting packages](architecture--supporting-packages) |
@@ -186,7 +189,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/b635818edb4c22d4e81291409eac0fef8efee30d/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/b635818edb4c22d4e81291409eac0fef8efee30d/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/25a7526b08d057577ee4254b929a943e070f3f46/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/25a7526b08d057577ee4254b929a943e070f3f46/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
