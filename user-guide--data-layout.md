@@ -1,6 +1,6 @@
 # Data layout
 
-Solomon stores user data outside the repository under `~/.solomon`. Project-scoped data is keyed by the canonical working directory and grouped under a stable project id ([`project.Resolve`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/internal/project/project.go)).
+Solomon stores user data outside the repository under `~/.solomon`. Project-scoped data is keyed by the canonical working directory and grouped under a stable project id ([`project.Resolve`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/internal/project/project.go)).
 
 ```mermaid
 flowchart LR

@@ -2,7 +2,7 @@
 
 Solomon features listed by **fame**: how often the same capability appears across terminal coding agents (Claude Code, OpenAI Codex, OpenCode, OpenClaw, Pi, Hermes-style agents, Cursor CLI, and similar). Higher rank means more agents ship something comparable. Ties break **alphabetically** by title.
 
-Each entry is a short title plus a brief description. Items marked **(in the future)** are tracked in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/TODO.md) but not fully delivered yet. Implemented behavior links to the wiki where it exists. Code map: [Package index](architecture--package-index) · change recipes: [Cookbook](development--cookbook).
+Each entry is a short title plus a brief description. Items marked **(in the future)** are tracked in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/TODO.md) but not fully delivered yet. Implemented behavior links to the wiki where it exists. Code map: [Package index](architecture--package-index) · change recipes: [Cookbook](development--cookbook).
 
 Capabilities that are rare or combined in ways other terminal agents do not match are listed separately under [Solomon-only and distinctive features](#solomon-only-and-distinctive-features).
 
@@ -62,7 +62,7 @@ The `docsRetrieval` build tool and `/docs <query>` slash command search the embe
 
 ### Headless one-shot execution
 
-Run `solomon exec <prompt>` or `solomon temp exec <prompt>` without entering the REPL, with shell-style tokenization for the prompt. Claude Code (`-p`), Codex (`exec`), and OpenCode support non-interactive runs for scripts and automation. Entry: [`cmd/solomon/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/cmd/solomon/exec.go), [Startup and CLI](architecture--startup-and-cli).
+Run `solomon exec <prompt>` or `solomon temp exec <prompt>` without entering the REPL, with shell-style tokenization for the prompt. Claude Code (`-p`), Codex (`exec`), and OpenCode support non-interactive runs for scripts and automation. Entry: [`cmd/solomon/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/cmd/solomon/exec.go), [Startup and CLI](architecture--startup-and-cli).
 
 ### Local server (`solomon server`) **(implemented)**
 
@@ -122,11 +122,11 @@ Install skills with `/add` (skills.sh URL, `npx skills add …`, or local `SKILL
 
 ### Machine-readable CI output
 
-`solomon exec --json` emits one JSON report; `--jsonl` streams events for pipelines, with documented exit codes and `--fail-on-tool-error`. Event schema: [`internal/agent/cievents/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/60482e92a3948f7f2749fb8a76688f1b497dc1a2/internal/agent/cievents). Codex `exec` and similar flags support automation without a TTY. Example workflow: [ci-github-actions.example.yml](development/ci-github-actions.example.yml).
+`solomon exec --json` emits one JSON report; `--jsonl` streams events for pipelines, with documented exit codes and `--fail-on-tool-error`. Event schema: [`internal/agent/cievents/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/627588ce3fd446130fff9dfdbb20f440491a19f4/internal/agent/cievents). Codex `exec` and similar flags support automation without a TTY. Example workflow: [ci-github-actions.example.yml](development/ci-github-actions.example.yml).
 
 ### Reasoning and thinking display
 
-`/reasoning` sets main-chat effort (`none|low|med|medium|high|xhigh|max`; `xhigh` is shown as **Extra high**); `/thinking` toggles streamed reasoning preview (dim) and tool echo styling. Use `/reasoning subagent` to show the subagent default, `/reasoning subagent high` to save a level, and `/reasoning subagent reset` to restore the built-in default (`none`). An explicit `reasoningEffort` on a tool call takes precedence. Extended thinking blocks on Anthropic are **(in the future)** in [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/TODO.md). Codex and Claude Code expose comparable effort controls.
+`/reasoning` sets main-chat effort (`none|low|med|medium|high|xhigh|max`; `xhigh` is shown as **Extra high**); `/thinking` toggles streamed reasoning preview (dim) and tool echo styling. Use `/reasoning subagent` to show the subagent default, `/reasoning subagent high` to save a level, and `/reasoning subagent reset` to restore the built-in default (`none`). An explicit `reasoningEffort` on a tool call takes precedence. Extended thinking blocks on Anthropic are **(in the future)** in [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/TODO.md). Codex and Claude Code expose comparable effort controls.
 
 ### Clipboard images in the REPL
 
@@ -138,11 +138,11 @@ Type `@` in the prompt to cite workspace files or directories: a path picker lis
 
 ### OAuth ChatGPT subscription provider
 
-`/connect` can add **ChatGPT Sub** with browser OAuth and Codex-oriented request middleware for OpenAI’s subscription endpoint. Codex CLI’s “Sign in with ChatGPT” is the closest peer. Tokens today live in config TOML; secure vault storage is **(in the future)**.
+`/connect` can add **ChatGPT Sub** with browser OAuth and Codex-oriented request middleware for OpenAI’s subscription endpoint. Codex CLI’s “Sign in with ChatGPT” is the closest peer. On Windows tokens live in the encrypted [vault](architecture--vault); elsewhere in config TOML.
 
 ### OAuth Claude subscription provider
 
-`/connect` can add **Claude Sub** with browser OAuth PKCE (`internal/auth/anthropic/claude/`), native Anthropic Messages API, and request shaping aligned with Claude Code for subscription models. Tokens today live in config TOML; secure vault storage is **(in the future)**.
+`/connect` can add **Claude Sub** with browser OAuth PKCE (`internal/auth/anthropic/claude/`), native Anthropic Messages API, and request shaping aligned with Claude Code for subscription models. On Windows tokens live in the encrypted [vault](architecture--vault); elsewhere in config TOML.
 
 ### Anthropic Messages API provider
 
@@ -178,7 +178,7 @@ Optional `[api_resilience]` configures retries, backoff, jitter, timeouts, and c
 
 ### Stream integrity (fail-closed SSE)
 
-If the SSE accumulator detects inconsistent completion chunks (e.g. mismatched `id`), the turn aborts without persisting partial assistant content. Reduces forgery/jailbreak surfaces on streamed completions. Implementation: [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/internal/llm/stream/completion.go), tests in [`test/stream_integrity_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/test/stream_integrity_test.go).
+If the SSE accumulator detects inconsistent completion chunks (e.g. mismatched `id`), the turn aborts without persisting partial assistant content. Reduces forgery/jailbreak surfaces on streamed completions. Implementation: [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/internal/llm/stream/completion.go), tests in [`test/stream_integrity_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/test/stream_integrity_test.go).
 
 ### Tool output limits
 
@@ -197,6 +197,10 @@ Persisted REPL settings map to `config.toml` and slash commands: `/name` and `/l
 ## Solomon-only and distinctive features
 
 These entries are **not** ranked by fame. They describe behavior that is implemented today and either has no close equivalent among Claude Code, Codex, OpenCode, OpenClaw, Pi, Hermes-style agents, and Cursor CLI, or stitches together workflows that elsewhere live in separate products. If a capability also appears in the [Features](#features) list above, this section explains what is different about Solomon’s version.
+
+### Encrypted secrets vault (Windows)
+
+API keys, OAuth tokens, web search keys, MCP credentials and the proxy CA key live in an encrypted vault served by the `solomonh` helper only to the daemon it started. Other Solomon processes see placeholders. Each secret is bound to the address it was entered for, so editing a configuration file cannot send it elsewhere. Manage it with `solomon vault` or Settings > Advanced. See [Vault](architecture--vault).
 
 ### Checkpoint rewind with branch suffixes
 
@@ -246,7 +250,7 @@ Numbered **custom rules** (`/add rule`, `/add projectrule`, `/rules`, renumber o
 
 ## Planned features (in the future)
 
-The following are listed in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/TODO.md) only. They are ordered by the same fame heuristic where applicable; all titles include **(in the future)**.
+The following are listed in [`TODO.md`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/TODO.md) only. They are ordered by the same fame heuristic where applicable; all titles include **(in the future)**.
 
 ### Autosuggest from session history **(in the future)**
 
@@ -264,7 +268,7 @@ Modern shells show ghost-text suggestions from local history; coding-agent REPLs
 
 The GUI editor connects to installed language servers for document synchronization, diagnostics, completion, and hover. **Programming Languages** settings persist per-language server selection and options in `config.toml`; the editor status bar also offers server selection. Internal syntax highlighting remains available when no server is installed or a connection fails. See [Programming Languages](user-guide--programming-languages).
 
-Agent-context integration without an open GUI editor, symbols, definitions, references, refactoring, and shared workspace sessions/caching remain future work. The LSP item in [TODO](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/TODO.md#2--lsp) therefore remains open.
+Agent-context integration without an open GUI editor, symbols, definitions, references, refactoring, and shared workspace sessions/caching remain future work. The LSP item in [TODO](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/TODO.md#1--lsp) therefore remains open.
 
 ### macOS Cmd+V image paste **(in the future)**
 
@@ -281,10 +285,6 @@ Today `find` with `files=false` is deterministic regexp search; the Cursor sidec
 ### Reinforced image placeholder syntax **(in the future)**
 
 Replace visible `[img-n]` tokens with robust invisible Unicode delimiters to avoid collisions and ambiguous stripping, then align prompts in [Template and images (in the future)](#template-and-image-prompts-in-the-future).
-
-### Secure credential vault **(in the future)**
-
-API keys and OAuth tokens would move from plain `config.toml` into OS keychains (Keychain, Credential Manager, libsecret) with migration and headless/CI guidance.
 
 ### Security sandbox and path policy **(in the future)**
 
@@ -313,4 +313,4 @@ Persist `ThinkingBlocks` and enable API `thinking` budgets once the Anthropic ba
 - [Package index](architecture--package-index)
 - [Usage and commands](user-guide--usage-and-commands)
 - [Overview](architecture--overview)
-- [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/TODO.md) — backlog and priorities
+- [TODO.md](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/TODO.md) — backlog and priorities

@@ -25,6 +25,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `cmd/solomonh/agentpermissions/` | Agent permission policy, protected storage, elevation and local test marker; Solomon reads the policy from here | [Agent permissions](user-guide--configuration#agent-permissions) |
 | `cmd/solomonh/install/` | Protected installation of the signed or locally built helper, and verification against the signed release | [Agent permissions](user-guide--configuration#agent-permissions) |
 | `cmd/solomonh/wfp/` | Windows Filtering Platform service run by the helper, and the client the web proxy uses | [Agent permissions](user-guide--configuration#agent-permissions) |
+| `cmd/solomonh/vaultsvc/` | Secrets vault service in the helper: per-user vaults, protected daemon launch, caller verification | [Vault](architecture--vault) |
 | `internal/acp/` | ACP transport, session lifecycle, model configuration and client integration | [ACP integration](user-guide--acp) |
 | `internal/modelreasoning/` | Automatic provider reasoning capability decoding and model-scoped metadata cache | [ACP integration](user-guide--acp) |
 | `internal/server/` | Local HTTP host: health, Vite reverse proxy, process lifecycle | [Local server](architecture--server) |
@@ -126,6 +127,9 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/docs/` | Embedded docs corpus, BM25 retrieval for `docsRetrieval` and `/docs` | [Supporting packages](architecture--supporting-packages) |
 | `internal/bm25/` | BM25 tokenizer and ranking shared by docs and skill search | [Supporting packages](architecture--supporting-packages) |
 | `internal/versionkey/` | Numeric version keys extracted from model and release names | [Supporting packages](architecture--supporting-packages) |
+| `internal/proxyca/` | Persistent proxy CA: per-user root and short-lived intermediates, Windows `LocalMachine\Root` store | [Vault](architecture--vault) |
+| `internal/vault/` | Solomon client and protocol for the solomonh secrets vault, daemon cache, placeholders | [Vault](architecture--vault) |
+| `internal/vault/vaultfile/` | Encrypted `secrets.vault` format, master password, export and import | [Vault](architecture--vault) |
 
 ## Support
 
@@ -141,6 +145,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/memoryprofile/` | Bounded anonymous memory metrics for the daemon and verified Solomon desktop processes | [Memory diagnostics](development--memory-diagnostics) |
 | `internal/systemlanguage/` | Detects the operating system language used as the default reply language | [Configuration](user-guide--configuration) |
 | `internal/termcolor/` | Lipgloss palette, usage line, `NO_COLOR` | [Supporting packages](architecture--supporting-packages) |
+| `internal/childproc/` | Starts child processes with the ordinary user token when the Windows daemon is hardened | [Vault](architecture--vault#hardening) |
 | `internal/clipboard/` | Cross-platform image paste in REPL | [Supporting packages](architecture--supporting-packages) |
 | `internal/programming/` | Language server command discovery, automatic server catalog and protocol message framing | [Local server](architecture--server) |
 | `internal/desktopgit/` | Machine-readable Git history and status parsing for the desktop bridge | [Supporting packages](architecture--supporting-packages) |
@@ -174,7 +179,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/60482e92a3948f7f2749fb8a76688f1b497dc1a2/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -200,6 +205,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `cmd/solomonh/agentpermissions/` | Feature |
 | `cmd/solomonh/install/` | Integration |
 | `cmd/solomonh/wfp/` | Feature |
+| `cmd/solomonh/vaultsvc/` | Feature |
 | `internal/agent/` | Core |
 | `internal/agent/cievents/` | Feature |
 | `internal/agent/commands/` | Feature |
@@ -226,9 +232,13 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/auth/openai/codex/chat/` | Support |
 | `internal/bm25/` | Support |
 | `internal/versionkey/` | Support |
+| `internal/proxyca/` | Support |
+| `internal/vault/` | Feature |
+| `internal/vault/vaultfile/` | Support |
 | `internal/chatstore/` | Core |
 | `internal/checkpoint/` | Feature |
 | `internal/checkpoint/staging/` | Feature |
+| `internal/childproc/` | Support |
 | `internal/clipboard/` | Support |
 | `internal/config/` | Core |
 | `internal/database/` | Core |
