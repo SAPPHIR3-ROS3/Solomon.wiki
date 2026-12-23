@@ -127,7 +127,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/docs/` | Embedded docs corpus, BM25 retrieval for `docsRetrieval` and `/docs` | [Supporting packages](architecture--supporting-packages) |
 | `internal/bm25/` | BM25 tokenizer and ranking shared by docs and skill search | [Supporting packages](architecture--supporting-packages) |
 | `internal/versionkey/` | Numeric version keys extracted from model and release names | [Supporting packages](architecture--supporting-packages) |
-| `internal/proxyca/` | Persistent proxy CA: per-user root and short-lived intermediates, Windows `LocalMachine\Root` store | [Vault](architecture--vault) |
+| `internal/vault/proxyca/` | Persistent proxy CA: per-user root and short-lived intermediates, Windows `LocalMachine\Root` store | [Vault](architecture--vault) |
 | `internal/vault/` | Solomon client and protocol for the solomonh secrets vault, daemon cache, placeholders | [Vault](architecture--vault) |
 | `internal/vault/vaultfile/` | Encrypted `secrets.vault` format, master password, export and import | [Vault](architecture--vault) |
 
@@ -179,7 +179,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/627588ce3fd446130fff9dfdbb20f440491a19f4/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/d6e5b641fcde35a0bdafad2f42b06dfe351e2f00/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/d6e5b641fcde35a0bdafad2f42b06dfe351e2f00/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -232,7 +232,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/auth/openai/codex/chat/` | Support |
 | `internal/bm25/` | Support |
 | `internal/versionkey/` | Support |
-| `internal/proxyca/` | Support |
+| `internal/vault/proxyca/` | Support |
 | `internal/vault/` | Feature |
 | `internal/vault/vaultfile/` | Support |
 | `internal/chatstore/` | Core |
