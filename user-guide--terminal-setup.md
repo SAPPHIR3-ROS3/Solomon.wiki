@@ -67,7 +67,7 @@ Local visual media output uses fractional blocks with RGB or 256-color ANSI. See
 
 ## Colors
 
-Styling is handled by [`internal/termcolor`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/78eb88f87603bf1b21e839e6ea8c81495d4c53c9/internal/termcolor) on top of [lipgloss](https://github.com/charmbracelet/lipgloss) and [termenv](https://github.com/muesli/termenv). The palette is fixed for **dark** backgrounds; there is no light-theme mode.
+Styling is handled by [`internal/termcolor`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/9d90b4c67fa541ba3c6a2e36b65f784f59a97140/internal/termcolor) on top of [lipgloss](https://github.com/charmbracelet/lipgloss) and [termenv](https://github.com/muesli/termenv). The palette is fixed for **dark** backgrounds; there is no light-theme mode.
 
 ### When output is plain (no ANSI colors)
 

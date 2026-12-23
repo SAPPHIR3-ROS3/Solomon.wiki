@@ -4,15 +4,15 @@ How to install Solomon and ensure `solomon` is on your shell `PATH`.
 
 ## Requirements
 
-- [Go](https://go.dev/) **1.27.3+** ([`go.mod`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/78eb88f87603bf1b21e839e6ea8c81495d4c53c9/go.mod))
+- [Go](https://go.dev/) **1.27.3+** ([`go.mod`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/9d90b4c67fa541ba3c6a2e36b65f784f59a97140/go.mod))
 - Node.js **22+** and npm for the native CloakBrowser fallback (the standard installer ensures them)
 - Network access for `go install` or the install script
 - Desktop runtime: WebView2 on Windows; GTK3 and WebKit2GTK 4.1 on Linux.
   macOS uses the system WebKit runtime. The Linux installers automatically install
   missing desktop libraries on Ubuntu/Debian (including Mint and Pop!_OS),
-  Fedora, Arch/Manjaro and openSUSE, provided the enabled repositories offer
+  Fedora, Arch/Manjaro, openSUSE and Alpine, provided the enabled repositories offer
   WebKitGTK 4.1. Source builds also install the development packages. Installing
-  system packages may require `sudo` authorization. Manual `go install` does
+  system packages may require `sudo` or `doas` authorization. Manual `go install` does
   not install desktop libraries.
 
 The standard installer also installs the official CloakBrowser npm wrapper and
@@ -30,6 +30,12 @@ cd "$HOME/.solomon/cloakbrowser"
 npm install --ignore-scripts --no-audit --no-fund cloakbrowser playwright-core
 CLOAKBROWSER_CACHE_DIR="$PWD/cache" npx --no-install cloakbrowser install
 ```
+
+On Alpine and other musl systems install `bash` and `curl` first
+(`apk add bash curl`), and use the installer as root or with `sudo` or `doas`
+configured for your user. The installer adds the desktop libraries with `apk`,
+the release has a desktop app built for musl, and the CloakBrowser wrapper
+drives the Chromium of the system, because the CloakBrowser build needs glibc.
 
 ## Install script (recommended)
 
