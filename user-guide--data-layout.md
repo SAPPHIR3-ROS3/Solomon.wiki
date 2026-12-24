@@ -1,6 +1,6 @@
 # Data layout
 
-Solomon stores user data outside the repository under `~/.solomon`. Project-scoped data is keyed by the canonical working directory and grouped under a stable project id ([`project.Resolve`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/25a7526b08d057577ee4254b929a943e070f3f46/internal/project/project.go)).
+Solomon stores user data outside the repository under `~/.solomon`. Project-scoped data is keyed by the canonical working directory and grouped under a stable project id ([`project.Resolve`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/663cd26adae77117da5b78e6817962c4132b26b9/internal/project/project.go)).
 
 ```mermaid
 flowchart LR
@@ -34,7 +34,7 @@ flowchart LR
   subchatFile["*.json"]
   plans["plans/<br/><small>plan markdown</small>"]
   planFile["*.md"]
-  temp["temp/<br/><small>tool output spill (30 days)</small>"]
+  temp["temp/<br/><small>tool output spill</small>"]
   projectSkills["skills/"]
   projectRules["rules/<br/><small>project rule_NN.txt</small>"]
 
@@ -139,7 +139,7 @@ Plan documents created through plan-mode tools are stored under `projects/<proje
 
 ## Tool output spill (`temp/`)
 
-When a tool result exceeds `[tool_output]` limits (defaults in config), Solomon writes the full payload under `projects/<project-id>/temp/` and returns a `---TRUNCATED---` block with `full output at <path>` in the tool result. Files in `temp/` survive restarts, belong to the chat that produced them, and are deleted with that chat or after 30 days. Once a file has expired, re-run the tool. See [Agent turn pipeline](architecture--agent-turn-pipeline#tool-output-limits).
+When a tool result exceeds `[tool_output]` limits (defaults in config), Solomon writes the full payload under `projects/<project-id>/temp/` and returns a `---TRUNCATED---` block with `full output at <path>` in the tool result. Files in `temp/` survive restarts, belong to the chat that produced them, and are deleted only with that chat. The originals of [compressed results](features#tool-output-compression) are kept here too; JSON is indented so it can be read by line range. See [Agent turn pipeline](architecture--agent-turn-pipeline#tool-output-limits).
 
 ## Skills
 

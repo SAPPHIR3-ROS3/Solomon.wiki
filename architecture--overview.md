@@ -56,7 +56,8 @@ Compared to IDE-hosted or vendor-locked CLIs, Solomon keeps backend and workspac
 | `internal/instructions/` | `AGENTS.md` / fallbacks loader and cache |
 | `internal/checkpoint/` | Checkpoint sequences and labels |
 | `internal/tooling/` | Legacy `<tool_calls>` XML parse/stream; shared invocation types |
-| `internal/tooloutput/` | Tool result truncation and spill to `temp/` |
+| `internal/tooloutput/` | Tool result truncation, compression, history cuts and spill to `temp/` |
+| `internal/compression/` | JSON, log and search compressors for tool results |
 | `internal/atmention/` | `@` file/folder tags, short tags, picker scoring |
 | `internal/search/` | Web search backends for `webSearch` |
 | `internal/research/` | Asynchronous deep research engine and HTML report generation — [Deep research](architecture--research) |
@@ -98,13 +99,13 @@ flowchart TB
   commands --> cfg
 ```
 
-**Shape:** [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/25a7526b08d057577ee4254b929a943e070f3f46/cmd/solomon/main.go) loads config, resolves the project, builds `agentruntime.Runtime`, calls `InitMCP`, then `Run` (REPL) or `RunPromptOnce`. Runtime owns readline, slash bridge, chat turns, and session writes.
+**Shape:** [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/663cd26adae77117da5b78e6817962c4132b26b9/cmd/solomon/main.go) loads config, resolves the project, builds `agentruntime.Runtime`, calls `InitMCP`, then `Run` (REPL) or `RunPromptOnce`. Runtime owns readline, slash bridge, chat turns, and session writes.
 
 ## Extension points
 
 | Area | Hook |
 |------|------|
-| Slash commands | Register in [`commands/builtin_slash.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/25a7526b08d057577ee4254b929a943e070f3f46/internal/agent/commands/builtin_slash.go) |
+| Slash commands | Register in [`commands/builtin_slash.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/663cd26adae77117da5b78e6817962c4132b26b9/internal/agent/commands/builtin_slash.go) |
 | Native tools | Add in `internal/agent/tools/` and wire in `params.go` / `exec.go` |
 | MCP tools | Configure `mcp.json`; catalog exposes `MCP.<server>.<tool>` names for `searchTools`/`orchestrate` |
 | Skills | `solomon add`, registry in `internal/skills/` |
@@ -114,8 +115,8 @@ flowchart TB
 
 ## Related code
 
-- [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/25a7526b08d057577ee4254b929a943e070f3f46/cmd/solomon/main.go)
-- [`internal/agent/runtime/core.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/25a7526b08d057577ee4254b929a943e070f3f46/internal/agent/runtime/core.go)
+- [`cmd/solomon/main.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/663cd26adae77117da5b78e6817962c4132b26b9/cmd/solomon/main.go)
+- [`internal/agent/runtime/core.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/663cd26adae77117da5b78e6817962c4132b26b9/internal/agent/runtime/core.go)
 
 ## See also
 

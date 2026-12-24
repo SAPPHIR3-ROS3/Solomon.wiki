@@ -94,7 +94,8 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/sandbox/run/` | wazero runtime, WASM module cache, `sdk.Parallel` branches and shared store | [Plan vs build](architecture--plan-vs-build) |
 | `internal/sandbox/sdk/` | Script-facing API (`ReadFile`, `Shell`, …) | [Plan vs build](architecture--plan-vs-build) |
 | `internal/sandbox/worker/` | `solomon sandbox-worker` serve loop | [Plan vs build](architecture--plan-vs-build) |
-| `internal/tooloutput/` | Tool result truncation and spill to `temp/` | [Supporting packages](architecture--supporting-packages) |
+| `internal/tooloutput/` | Tool result truncation, compression, history cuts and spill to `temp/` | [Supporting packages](architecture--supporting-packages) |
+| `internal/compression/` | JSON, log and search compressors ported from Headroom | [Agent turn pipeline](architecture--agent-turn-pipeline#tool-output-compression) |
 | `internal/imagegen/` | Image generation through provider image APIs | [LLM layer](architecture--llm-layer) |
 | `internal/videogen/` | Video generation through asynchronous video APIs and video model detection | [LLM layer](architecture--llm-layer) |
 | `internal/widgets/pages/` | HTML pages for charts, forms, mockups, calculators, explainers and comparisons | [Sessions and storage](architecture--sessions-and-storage#ready-made-pages) |
@@ -129,7 +130,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/gitignore/` | `.gitignore` matcher for `find` | [Native tools](architecture--native-tools) |
 | `internal/atmention/` | `@` file/folder tags and picker scoring | [Runtime — REPL](architecture--runtime-repl) |
 | `internal/docs/` | Embedded docs corpus, BM25 retrieval for `docsRetrieval` and `/docs` | [Supporting packages](architecture--supporting-packages) |
-| `internal/bm25/` | BM25 tokenizer and ranking shared by docs and skill search | [Supporting packages](architecture--supporting-packages) |
+| `internal/bm25/` | BM25, BM25F and BM25+ ranking shared by docs, skill search and tool output compression | [Supporting packages](architecture--supporting-packages) |
 | `internal/versionkey/` | Numeric version keys extracted from model and release names | [Supporting packages](architecture--supporting-packages) |
 | `internal/vault/proxyca/` | Persistent proxy CA: per-user root and short-lived intermediates, Windows `LocalMachine\Root` store | [Vault](architecture--vault) |
 | `internal/vault/` | Solomon client and protocol for the solomonh secrets vault, daemon cache, placeholders | [Vault](architecture--vault) |
@@ -189,7 +190,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/25a7526b08d057577ee4254b929a943e070f3f46/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/25a7526b08d057577ee4254b929a943e070f3f46/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/663cd26adae77117da5b78e6817962c4132b26b9/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/663cd26adae77117da5b78e6817962c4132b26b9/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -243,6 +244,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/auth/openai/codex/` | Support |
 | `internal/auth/openai/codex/chat/` | Support |
 | `internal/bm25/` | Support |
+| `internal/compression/` | Support |
 | `internal/versionkey/` | Support |
 | `internal/vault/proxyca/` | Support |
 | `internal/vault/` | Feature |
