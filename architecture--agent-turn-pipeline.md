@@ -127,7 +127,7 @@ See [Configuration — `[tools]`](../user-guide/configuration.md#tools-legacy-xm
 
 ## Nested agents
 
-The `subagent` tool calls [`nested.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/agent/runtime/nested.go) for an isolated nested stream. Detail: [Runtime — orchestration](architecture--runtime-orchestration#nested-subagent).
+The `subagent` tool calls [`nested.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/internal/agent/runtime/nested.go) for an isolated nested stream. Detail: [Runtime — orchestration](architecture--runtime-orchestration#nested-subagent).
 
 | Step | Behavior |
 |------|----------|
@@ -140,13 +140,13 @@ Subchat persistence: [Sessions and storage](architecture--sessions-and-storage).
 
 ## Tool output limits
 
-After each tool returns, `applyToolOutput` (via [`internal/tooloutput/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/tooloutput)) serializes the result and, when it exceeds configured **byte** or **line** thresholds (defaults: 64 KiB, 2048 lines), returns a `---TRUNCATED---` block with `full output at <path>` and writes the full payload to `projects/<project-id>/temp/`. `readFile` reopens a spill only for the chat that produced it, including after a restart or a chat rename. Spills are removed with their chat or after 30 days. Nested `sdk_tool_calls` never count towards the `orchestrate` limits. Optional overrides: `[tool_output]` in `config.toml`. `readFile` accepts optional `startLine` / `endLine` (1-based) for line-range reads before truncation runs. Details: [Supporting packages — Tool output spill](architecture--supporting-packages#tool-output-spill). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/test/tooloutput_test.go).
+After each tool returns, `applyToolOutput` (via [`internal/tooloutput/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/internal/tooloutput)) serializes the result and, when it exceeds configured **byte** or **line** thresholds (defaults: 64 KiB, 2048 lines), returns a `---TRUNCATED---` block with `full output at <path>` and writes the full payload to `projects/<project-id>/temp/`. `readFile` reopens a spill only for the chat that produced it, including after a restart or a chat rename. Spills are removed with their chat. Nested `sdk_tool_calls` never count towards the `orchestrate` limits. Optional overrides: `[tool_output]` in `config.toml`. `readFile` accepts optional `startLine` / `endLine` (1-based) for line-range reads before truncation runs. Details: [Supporting packages — Tool output spill](architecture--supporting-packages#tool-output-spill). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/test/tooloutput_test.go).
 
 ## Tool output compression
 
 Unless `tool_output.compress` is `false`, `applyToolOutput` also asks `tooloutput.Service.Compress` for a shorter version. `Message.Content` keeps what the user sees; the shorter version goes to `Message.APIContent`. Compression runs before truncation, so an output above the limits can still reach the model in short form.
 
-[`internal/compression`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/compression) recognizes three kinds of text and leaves the rest alone:
+[`internal/compression`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/internal/compression) recognizes three kinds of text and leaves the rest alone. Its algorithms are ported from [Headroom](https://github.com/headroomlabs-ai/headroom) (Apache-2.0); the [notice](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/internal/compression/NOTICE) lists the ported parts and the changes:
 
 | Kind | From | What stays |
 |---|---|---|
@@ -159,7 +159,17 @@ Unless `tool_output.compress` is `false`, `applyToolOutput` also asks `tooloutpu
 - For `orchestrate`, each long SDK result found verbatim in the output is compressed on its own. Text from `readFile` is never compressed.
 - `tool output compressed`, `tool history cut` and `tool original reopened` log entries carry the sizes, the ranking variant and the reopened paths.
 
-**History cuts.** At 25, 50 and 75% of the compaction threshold, `tooloutput.Service.CutHistory` reduces the outputs that arrived since the previous cut to one line and a reference. It runs only when the model has finished without pending tool calls, or right before the next user message. `Message.CutLevel` marks the reduced results: their text never changes again, so the provider cache stays valid, and compaction starts over. `searchTools` and `loadSkill` results are never cut.
+**History cuts.** At 25, 50 and 75% of the compaction threshold, `tooloutput.Service.CutHistory` reduces the outputs that arrived since the previous cut to one line and a reference. When the output includes `readFile` results, the line says that they may be out of date and that the files must be read again. It runs only when the model has finished without pending tool calls, or right before the next user message. `Message.CutLevel` marks the reduced results: their text never changes again, so the provider cache stays valid, and compaction starts over. `searchTools` and `loadSkill` results are never cut.
+
+## Found tools
+
+`searchTools` cards and the SDK guide reach the model once per context.
+
+- **Repeated searches:** `CapabilityRegistry.UnseenSearchResult` ([`shown_tools.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/internal/chatstore/shown_tools.go)) compares each card with the ones already in the messages or in the system prompt. Unchanged cards become names in `already_shown`; changed cards are sent whole. Only `Message.APIContent` is reduced: `Message.Content` stays complete. This does not depend on `tool_output.compress` and also applies to subagents.
+- **Compaction:** `PinTools` copies the found tools and the SDK guide, unsummarized, to `prompt_tools` and `prompt_sdk`. `systemPrompt` lists them under Available tools in agent mode, and the turn loop reloads the prompt before the next request. The hidden `[Restored capabilities]` message carries only skills.
+- **Provider cache:** the pinned set changes only at compaction, when the history is rewritten anyway. Later searches never change the system prompt.
+
+Tests: [`test/shown_tools_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/test/shown_tools_test.go).
 
 ## Extension points
 
@@ -168,9 +178,9 @@ Unless `tool_output.compress` is `false`, `applyToolOutput` also asks `tooloutpu
 
 ## Related code
 
-- [`internal/agent/runtime/turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/agent/runtime/turns.go)
-- [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/llm/stream/completion.go)
-- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/tooloutput/service.go)
+- [`internal/agent/runtime/turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/internal/agent/runtime/turns.go)
+- [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/internal/llm/stream/completion.go)
+- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/internal/tooloutput/service.go)
 
 ## See also
 
