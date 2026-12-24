@@ -127,7 +127,7 @@ See [Configuration — `[tools]`](../user-guide/configuration.md#tools-legacy-xm
 
 ## Nested agents
 
-The `subagent` tool calls [`nested.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/11b55779dc2391106703ce86911589c9215bf5a3/internal/agent/runtime/nested.go) for an isolated nested stream. Detail: [Runtime — orchestration](architecture--runtime-orchestration#nested-subagent).
+The `subagent` tool calls [`nested.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/agent/runtime/nested.go) for an isolated nested stream. Detail: [Runtime — orchestration](architecture--runtime-orchestration#nested-subagent).
 
 | Step | Behavior |
 |------|----------|
@@ -140,13 +140,13 @@ Subchat persistence: [Sessions and storage](architecture--sessions-and-storage).
 
 ## Tool output limits
 
-After each tool returns, `applyToolOutput` (via [`internal/tooloutput/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/11b55779dc2391106703ce86911589c9215bf5a3/internal/tooloutput)) serializes the result and, when it exceeds configured **byte** or **line** thresholds (defaults: 64 KiB, 2048 lines), returns a `---TRUNCATED---` block with `full output at <path>` and writes the full payload to `projects/<project-id>/temp/`. `readFile` reopens a spill only for the chat that produced it, including after a restart or a chat rename. Spills are removed with their chat or after 30 days. Nested `sdk_tool_calls` never count towards the `orchestrate` limits. Optional overrides: `[tool_output]` in `config.toml`. `readFile` accepts optional `startLine` / `endLine` (1-based) for line-range reads before truncation runs. Details: [Supporting packages — Tool output spill](architecture--supporting-packages#tool-output-spill). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/11b55779dc2391106703ce86911589c9215bf5a3/test/tooloutput_test.go).
+After each tool returns, `applyToolOutput` (via [`internal/tooloutput/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/tooloutput)) serializes the result and, when it exceeds configured **byte** or **line** thresholds (defaults: 64 KiB, 2048 lines), returns a `---TRUNCATED---` block with `full output at <path>` and writes the full payload to `projects/<project-id>/temp/`. `readFile` reopens a spill only for the chat that produced it, including after a restart or a chat rename. Spills are removed with their chat or after 30 days. Nested `sdk_tool_calls` never count towards the `orchestrate` limits. Optional overrides: `[tool_output]` in `config.toml`. `readFile` accepts optional `startLine` / `endLine` (1-based) for line-range reads before truncation runs. Details: [Supporting packages — Tool output spill](architecture--supporting-packages#tool-output-spill). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/test/tooloutput_test.go).
 
 ## Tool output compression
 
 Unless `tool_output.compress` is `false`, `applyToolOutput` also asks `tooloutput.Service.Compress` for a shorter version. `Message.Content` keeps what the user sees; the shorter version goes to `Message.APIContent`. Compression runs before truncation, so an output above the limits can still reach the model in short form.
 
-[`internal/compression`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/11b55779dc2391106703ce86911589c9215bf5a3/internal/compression) recognizes three kinds of text and leaves the rest alone:
+[`internal/compression`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/compression) recognizes three kinds of text and leaves the rest alone:
 
 | Kind | From | What stays |
 |---|---|---|
@@ -168,9 +168,9 @@ Unless `tool_output.compress` is `false`, `applyToolOutput` also asks `tooloutpu
 
 ## Related code
 
-- [`internal/agent/runtime/turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/11b55779dc2391106703ce86911589c9215bf5a3/internal/agent/runtime/turns.go)
-- [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/11b55779dc2391106703ce86911589c9215bf5a3/internal/llm/stream/completion.go)
-- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/11b55779dc2391106703ce86911589c9215bf5a3/internal/tooloutput/service.go)
+- [`internal/agent/runtime/turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/agent/runtime/turns.go)
+- [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/llm/stream/completion.go)
+- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/tooloutput/service.go)
 
 ## See also
 

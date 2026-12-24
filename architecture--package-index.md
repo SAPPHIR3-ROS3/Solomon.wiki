@@ -66,6 +66,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/llm/streamio/` | Stream read/write utilities | [LLM layer](architecture--llm-layer) |
 | `internal/llm/transport/` | HTTP transport, retries, stream integrity | [LLM layer](architecture--llm-layer) |
 | `internal/tokcount/` | Tiktoken `o200k_base` prompt estimates (messages, tools, vision) | [LLM layer](architecture--llm-layer) |
+| `internal/chatquery/` | Read-only listing, search, statistics and SQL on saved chats | [Native tools](architecture--native-tools#finding-and-measuring-saved-chats) |
 | `internal/chatstore/` | Chat persistence, legacy session migration, and media references | [Sessions and storage](architecture--sessions-and-storage) |
 | `internal/database/` | SQLite schemas, connection reuse, event storage, and backups | [Sessions and storage](architecture--sessions-and-storage) |
 | `internal/project/` | Project hex id, workspace root resolution | [Sessions and storage](architecture--sessions-and-storage) |
@@ -191,7 +192,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/11b55779dc2391106703ce86911589c9215bf5a3/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/11b55779dc2391106703ce86911589c9215bf5a3/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/e0d99b1958230763eefc4d8c5651c09d7f57e0c4/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -250,6 +251,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/vault/proxyca/` | Support |
 | `internal/vault/` | Feature |
 | `internal/vault/vaultfile/` | Support |
+| `internal/chatquery/` | Core |
 | `internal/chatstore/` | Core |
 | `internal/checkpoint/` | Feature |
 | `internal/checkpoint/staging/` | Feature |
