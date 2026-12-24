@@ -105,6 +105,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/pdfinspect/` | PDF analysis, rendering, extraction, and editing with embedded PDFium WebAssembly | [Native tools](architecture--native-tools) |
 | `internal/terminalmedia/` | Terminal media presentation, widget strips and carousel | [Image previews](user-guide--image-previews) |
 | `internal/isolation/` | Native and OCI process isolation backends | [Usage permissions](architecture--usage) |
+| `internal/gitrun/` | Git commands of the daemon, without repository programs outside the sandbox | [Usage permissions](architecture--usage) |
 | `internal/usage/` | Usage levels and exact-action approvals | [Usage permissions](architecture--usage) |
 | `internal/approvalwait/` | Context hook that reports when a tool call is waiting for a user approval | [Usage permissions](architecture--usage) |
 | `internal/mcp/` | MCP client manager and OpenAI adapter | [MCP integration](architecture--mcp-integration) |
@@ -190,7 +191,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/663cd26adae77117da5b78e6817962c4132b26b9/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/663cd26adae77117da5b78e6817962c4132b26b9/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/11b55779dc2391106703ce86911589c9215bf5a3/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/11b55779dc2391106703ce86911589c9215bf5a3/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -262,6 +263,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/fifolock/` | Support |
 | `internal/filechanges/` | Feature |
 | `internal/gitignore/` | Feature |
+| `internal/gitrun/` | Support |
 | `internal/imagegen/` | Feature |
 | `internal/videogen/` | Feature |
 | `internal/instructions/` | Feature |
