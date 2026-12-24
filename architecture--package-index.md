@@ -132,6 +132,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/pathglob/` | Glob `**` matching for `find` | [Native tools](architecture--native-tools) |
 | `internal/plan/` | Plan file read, write, sections, todos, status | [Plan vs build](architecture--plan-vs-build) |
 | `internal/gitignore/` | `.gitignore` matcher for `find` | [Native tools](architecture--native-tools) |
+| `internal/licenses/` | Embedded catalog of third-party licenses for `/license` and Settings → Licenses | [Supporting packages](architecture--supporting-packages#third-party-licenses) |
 | `internal/atmention/` | `@` file/folder tags and picker scoring | [Runtime — REPL](architecture--runtime-repl) |
 | `internal/docs/` | Embedded docs corpus, BM25 retrieval for `docsRetrieval` and `/docs` | [Supporting packages](architecture--supporting-packages) |
 | `internal/bm25/` | BM25, BM25F and BM25+ ranking shared by docs, skill search and tool output compression | [Supporting packages](architecture--supporting-packages) |
@@ -194,7 +195,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a001142fc3a069adda04b7a2003e142ebcb2fe63/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a001142fc3a069adda04b7a2003e142ebcb2fe63/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fd12ce793592edc571fef1555dbffce29e30e75d/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/fd12ce793592edc571fef1555dbffce29e30e75d/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -267,6 +268,7 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/fifolock/` | Support |
 | `internal/filechanges/` | Feature |
 | `internal/gitignore/` | Feature |
+| `internal/licenses/` | Support |
 | `internal/gitrun/` | Support |
 | `internal/imagegen/` | Feature |
 | `internal/videogen/` | Feature |
