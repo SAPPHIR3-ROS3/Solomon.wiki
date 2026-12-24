@@ -42,6 +42,8 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/guicustom/` | Local daemon client for chat-driven GUI customization without restarting sessions | [Local server](architecture--server#development-frontend) |
 | `internal/agent/slash/` | Slash command dispatch (`dispatch.go`) | [Skills and slash](architecture--skills-and-slash) |
 | `internal/agent/runtime/` | REPL, turns, session I/O, MCP init, Cursor hooks | [Runtime hub](architecture--runtime) |
+| `internal/agent/filelocks/` | Registry of the files that running agents reserve or edit | [Native tools](architecture--native-tools#file-locks-between-agents) |
+| `internal/agent/shellscope/` | Files that a shell command may change, read from its text | [Agent turn pipeline](architecture--agent-turn-pipeline#tool-call-batches) |
 | `internal/agent/subagent/` | Active subagent registry and lifecycle tracking | [Runtime hub](architecture--runtime) |
 | `internal/agent/runtime/btw/` | Transient `/btw` side questions and output buffering | [Agent turn pipeline](architecture--agent-turn-pipeline#btw-side-stream) |
 | `internal/agent/runtime/btw/input/` | Terminal acquisition for `/btw` listener input | [Agent turn pipeline](architecture--agent-turn-pipeline#btw-side-stream) |
@@ -192,7 +194,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/f7b1c2564c700633c306e2ba04dd6d80e9089dc1/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a001142fc3a069adda04b7a2003e142ebcb2fe63/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/a001142fc3a069adda04b7a2003e142ebcb2fe63/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
