@@ -202,7 +202,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|

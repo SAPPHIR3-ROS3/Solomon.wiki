@@ -62,7 +62,7 @@ Concurrent calls share these locks:
   the file again right before writing, to include changes from other programs.
   Agents can also reserve files for longer: see
   [File locks between agents](architecture--native-tools#file-locks-between-agents).
-- [`internal/agent/shellscope/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/internal/agent/shellscope) reads the
+- [`internal/agent/shellscope/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/agent/shellscope) reads the
   command to decide what a `shell` call may change. Read-only commands (searches,
   Git queries, test runs) take no lock and record no changes. Commands with
   explicit targets record only those paths. Any other command records every
@@ -140,7 +140,7 @@ See [Configuration — `[tools]`](../user-guide/configuration.md#tools-legacy-xm
 
 ## Nested agents
 
-The `subagent` tool calls [`nested.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/internal/agent/runtime/nested.go) for an isolated nested stream. Detail: [Runtime — orchestration](architecture--runtime-orchestration#nested-subagent).
+The `subagent` tool calls [`nested.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/agent/runtime/nested.go) for an isolated nested stream. Detail: [Runtime — orchestration](architecture--runtime-orchestration#nested-subagent).
 
 | Step | Behavior |
 |------|----------|
@@ -153,13 +153,13 @@ Subchat persistence: [Sessions and storage](architecture--sessions-and-storage).
 
 ## Tool output limits
 
-After each tool returns, `applyToolOutput` (via [`internal/tooloutput/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/internal/tooloutput)) serializes the result and, when it exceeds configured **byte** or **line** thresholds (defaults: 64 KiB, 2048 lines), returns a `---TRUNCATED---` block with `full output at <path>` and writes the full payload to `projects/<project-id>/temp/`. `readFile` reopens a spill only for the chat that produced it, including after a restart or a chat rename. Spills are removed with their chat. Nested `sdk_tool_calls` never count towards the `orchestrate` limits. Optional overrides: `[tool_output]` in `config.toml`. `readFile` accepts optional `startLine` / `endLine` (1-based) for line-range reads before truncation runs. Details: [Supporting packages — Tool output spill](architecture--supporting-packages#tool-output-spill). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/test/tooloutput_test.go).
+After each tool returns, `applyToolOutput` (via [`internal/tooloutput/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/tooloutput)) serializes the result and, when it exceeds configured **byte** or **line** thresholds (defaults: 64 KiB, 2048 lines), returns a `---TRUNCATED---` block with `full output at <path>` and writes the full payload to `projects/<project-id>/temp/`. `readFile` reopens a spill only for the chat that produced it, including after a restart or a chat rename. Spills are removed with their chat. Nested `sdk_tool_calls` never count towards the `orchestrate` limits. Optional overrides: `[tool_output]` in `config.toml`. `readFile` accepts optional `startLine` / `endLine` (1-based) for line-range reads before truncation runs. Details: [Supporting packages — Tool output spill](architecture--supporting-packages#tool-output-spill). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/test/tooloutput_test.go).
 
 ## Tool output compression
 
 Unless `tool_output.compress` is `false`, `applyToolOutput` also asks `tooloutput.Service.Compress` for a shorter version. `Message.Content` keeps what the user sees; the shorter version goes to `Message.APIContent`. Compression runs before truncation, so an output above the limits can still reach the model in short form.
 
-[`internal/compression`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/internal/compression) recognizes three kinds of text and leaves the rest alone. Its algorithms are ported from [Headroom](https://github.com/headroomlabs-ai/headroom) (Apache-2.0); the [notice](https://github.com/SAPPHIR3-ROS3/Solomon/blob/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/internal/compression/NOTICE) lists the ported parts and the changes:
+[`internal/compression`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/compression) recognizes three kinds of text and leaves the rest alone. Its algorithms are ported from [Headroom](https://github.com/headroomlabs-ai/headroom) (Apache-2.0); the [notice](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/compression/NOTICE) lists the ported parts and the changes:
 
 | Kind | From | What stays |
 |---|---|---|
@@ -178,11 +178,11 @@ Unless `tool_output.compress` is `false`, `applyToolOutput` also asks `tooloutpu
 
 `searchTools` cards and the SDK guide reach the model once per context.
 
-- **Repeated searches:** `CapabilityRegistry.UnseenSearchResult` ([`shown_tools.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/internal/chatstore/shown_tools.go)) compares each card with the ones already in the messages or in the system prompt. Unchanged cards become names in `already_shown`; changed cards are sent whole. Only `Message.APIContent` is reduced: `Message.Content` stays complete. This does not depend on `tool_output.compress` and also applies to subagents.
+- **Repeated searches:** `CapabilityRegistry.UnseenSearchResult` ([`shown_tools.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/chatstore/shown_tools.go)) compares each card with the ones already in the messages or in the system prompt. Unchanged cards become names in `already_shown`; changed cards are sent whole. Only `Message.APIContent` is reduced: `Message.Content` stays complete. This does not depend on `tool_output.compress` and also applies to subagents.
 - **Compaction:** `PinTools` copies the found tools and the SDK guide, unsummarized, to `prompt_tools` and `prompt_sdk`. `systemPrompt` lists them under Available tools in agent mode, and the turn loop reloads the prompt before the next request. The hidden `[Restored capabilities]` message carries only skills.
 - **Provider cache:** the pinned set changes only at compaction, when the history is rewritten anyway. Later searches never change the system prompt.
 
-Tests: [`test/shown_tools_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/test/shown_tools_test.go).
+Tests: [`test/shown_tools_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/test/shown_tools_test.go).
 
 ## Extension points
 
@@ -191,9 +191,9 @@ Tests: [`test/shown_tools_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blo
 
 ## Related code
 
-- [`internal/agent/runtime/turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/internal/agent/runtime/turns.go)
-- [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/internal/llm/stream/completion.go)
-- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/863fb679dd8c6b6e028cb6773d4ad3415a5aa526/internal/tooloutput/service.go)
+- [`internal/agent/runtime/turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/agent/runtime/turns.go)
+- [`internal/llm/stream/completion.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/llm/stream/completion.go)
+- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/tooloutput/service.go)
 
 ## See also
 
