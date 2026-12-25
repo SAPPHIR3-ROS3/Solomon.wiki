@@ -8,12 +8,12 @@ An agent can leave an `orchestrate` script or a shell process running while it d
 
 | Path | Role |
 |------|------|
-| [`internal/agent/runs/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/runs) | Registry, logs, saved records, delivery inbox |
-| [`internal/agent/tools/script_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/tools/script_run.go) | Runs of `orchestrate`, promotion to the background |
-| [`internal/agent/tools/shell_background.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/tools/shell_background.go) | Runs of `sdk.StartShell` |
-| [`internal/agent/tools/active_runs.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/tools/active_runs.go) | The native tools `activeRuns` and `runLogs` |
-| [`internal/portrelay/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/portrelay) | Ports of a sandboxed process on `localhost` |
-| [`internal/agent/runtime/completions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/runtime/completions.go) | Delivery of results to the agent |
+| [`internal/agent/runs/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/agent/runs) | Registry, logs, saved records, delivery inbox |
+| [`internal/agent/tools/script_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/agent/tools/script_run.go) | Runs of `orchestrate`, promotion to the background |
+| [`internal/agent/tools/shell_background.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/agent/tools/shell_background.go) | Runs of `sdk.StartShell` |
+| [`internal/agent/tools/active_runs.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/agent/tools/active_runs.go) | The native tools `activeRuns` and `runLogs` |
+| [`internal/portrelay/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/portrelay) | Ports of a sandboxed process on `localhost` |
+| [`internal/agent/runtime/completions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/agent/runtime/completions.go) | Delivery of results to the agent |
 
 ## Scripts
 
@@ -59,8 +59,8 @@ Files that a process changes while a turn is running appear among the changes of
 
 ## Related tests
 
-- [`test/background_scripts_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/test/background_scripts_test.go)
-- [`test/background_shells_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/test/background_shells_test.go)
+- [`test/background_scripts_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/test/background_scripts_test.go)
+- [`test/background_shells_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/test/background_shells_test.go)
 
 ## See also
 
