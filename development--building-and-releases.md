@@ -11,7 +11,7 @@ CGO_ENABLED=1 go test ./... -count=1 -race -timeout 20m  # Linux CI parity
 go build ./cmd/solomon
 ```
 
-Same checks as [.github/workflows/release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/.github/workflows/release.yml), including `make check-docs`. The Linux matrix job enables CGO and the race detector; macOS and Windows run the non-race suite:
+Same checks as [.github/workflows/release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4c7e9c95b6d0330a62a711a632c31e584648ba3f/.github/workflows/release.yml), including `make check-docs`. The Linux matrix job enables CGO and the race detector; macOS and Windows run the non-race suite:
 
 ```bash
 CGO_ENABLED=1 go test ./... -count=1 -race -timeout 20m
@@ -26,7 +26,7 @@ Strategy, helpers, and when to mock: **[Testing](development--testing)**. Featur
 
 ## Tests (quick reference)
 
-All tests live in [`test/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/test), package `test`. Full guide: [Testing](development--testing).
+All tests live in [`test/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/4c7e9c95b6d0330a62a711a632c31e584648ba3f/test), package `test`. Full guide: [Testing](development--testing).
 
 ```bash
 go test ./... -count=1
@@ -60,7 +60,7 @@ Prefer regression tests in `test/` when fixing REPL, turn pipeline, or tool beha
 make build
 ```
 
-Produces `solomon` (Unix/macOS) or `solomon.exe` (Windows). `CGO_ENABLED=0` per [Makefile](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/Makefile).
+Produces `solomon` (Unix/macOS) or `solomon.exe` (Windows). `CGO_ENABLED=0` per [Makefile](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4c7e9c95b6d0330a62a711a632c31e584648ba3f/Makefile).
 Builds from a non-tagged or dirty checkout carry a `<base>-dev-<commit>` version
 and are compared against the latest release commit before startup auto-update.
 Replacement requires two checks: the release must be proven to descend from the
@@ -119,9 +119,9 @@ their existing terminal. CI runs the runtime handoff tests on all three platform
 ## Application icon
 
 The shared icon is generated from the terminal and GUI Braille art in
-[`internal/logo/logo.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/logo/logo.txt) and its color map in
-[`internal/logo/colors.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/logo/colors.txt). The Go renderer is
-[`internal/logo/icon.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/internal/logo/icon.go). After editing either
+[`internal/logo/logo.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4c7e9c95b6d0330a62a711a632c31e584648ba3f/internal/logo/logo.txt) and its color map in
+[`internal/logo/colors.txt`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4c7e9c95b6d0330a62a711a632c31e584648ba3f/internal/logo/colors.txt). The Go renderer is
+[`internal/logo/icon.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4c7e9c95b6d0330a62a711a632c31e584648ba3f/internal/logo/icon.go). After editing either
 source file, run:
 
 ```bash
@@ -152,7 +152,7 @@ When the calendar year advances, create a new major module path (e.g. `.../Solom
 
 ### CI and calendar tags
 
-[release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/07b1d56ec5ad8feb20fd7f0a81fba6c855a31a64/.github/workflows/release.yml) is the only release process. Its parts are independent jobs:
+[release.yml](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4c7e9c95b6d0330a62a711a632c31e584648ba3f/.github/workflows/release.yml) is the only release process. Its parts are independent jobs:
 
 | Start | Result |
 |-------|--------|
@@ -195,20 +195,20 @@ because the Actions job forbids the process breakaway requested by older updater
 
 The first commit that passes CI on a given day (`Europe/Rome`, when the checks end) becomes the prerelease `nightly-YYYY-MM-DD`. The order of the pushes does not matter: a push that fails is ignored, one that passes after midnight belongs to the new day, and when two run together the first to pass wins.
 
-`nightly_plan` runs after the tests and the helper jobs of the push. It claims the day with the ref `refs/nightly/YYYY-MM-DD`, which only one run can create, and stops when the claim or the tag exists. The build then uses the same `desktop_assets` and `release` jobs as a stable release, on the commit that passed, with the same assets and signature. `nightly_finish` removes the claim and, when the build failed, the tag and the prerelease, so the next commit that passes becomes the nightly. A failed nightly turns the run red, but its tests and helper revision still count as passed.
+`nightly_plan` runs after the tests and the helper jobs of the push. It claims the day with the ref `refs/nightly/YYYY-MM-DD`, which only one run can create, and stops when the claim or the tag exists. The build then uses the same `desktop_assets` and `release` jobs as a stable release, on the commit that passed, with the same assets and signature. `nightly_smoke` then installs the published `solomonh` on Linux, Windows and macOS and checks that it serves the vault to the nightly. `nightly_finish` removes the claim and, when the build or this check failed, the tag and the prerelease, so the next commit that passes becomes the nightly. A failed nightly turns the run red, but its tests and helper revision still count as passed.
 
 A nightly is never promoted to the latest release, so only clients with `update_channel = "nightly"` see it.
 
-Versions compare by date: a stable release of the same day is newer than its nightly. The `solomonh` helper always comes from the stable release, and it must know nightly tags to give a nightly daemon vault access: publish a stable release, or a helper revision, that contains this support before relying on nightlies.
+Versions compare by date: a stable release of the same day is newer than its nightly. A nightly always uses the newest `solomonh` of the latest stable release. That helper serves every signed Solomon, nightlies included, since `v2026.1215.0` r10; with an older one Solomon offers the update.
 
 ### Helper revisions
 
-A push to `main` that changes `cmd/solomonh/` or `internal/vault/` publishes a helper revision instead of a full release. Changes count since the last push whose tests and helper jobs passed, so a revision blocked by a failure goes out with the fix. The workflow builds every platform's helper as revision `rN` of the current release (`solomonh-<tag>-rN-<os>-<arch>`), with the same `main.version` and a `main.revision` that `solomonh version` prints. The original assets stay in place, and the release's `checksums.txt` keeps every earlier line, so helpers installed from earlier revisions of that release still verify. Only the new lines are appended and the manifest is signed again. A push whose helper sources match the release tag publishes nothing while no revision exists.
+A push to `main` that changes `cmd/solomonh/`, `internal/vault/` or the updater files that decide which releases the vault trusts (listed in `scripts/release/helper/plan.sh`) publishes a helper revision instead of a full release. Changes count since the last push whose tests and helper jobs passed, so a revision blocked by a failure goes out with the fix. The workflow builds every platform's helper as revision `rN` of the current release (`solomonh-<tag>-rN-<os>-<arch>`), with the same `main.version` and a `main.revision` that `solomonh version` prints. The original assets stay in place, and the release's `checksums.txt` keeps every earlier line, so helpers installed from earlier revisions of that release still verify. Only the new lines are appended and the manifest is signed again. A push whose helper sources match the release tag publishes nothing while no revision exists.
 
 Nothing is published before it was tried:
 
 1. `helper_candidate` builds and signs the binaries and keeps them as a workflow artifact, with the previous signed manifest.
-2. `helper_smoke` installs that candidate on Linux, Windows and macOS over the published helper, with the client code path, then goes back to the published helper and returns to the candidate. Each step checks the digest, `version`, the service and that Agent Permissions did not change. It also stores a key through the signed Solomon of the release and follows it after every step, a service restart and a daemon restart: the key is no longer in `config.toml`, reaches its provider, and stays closed to other processes. A release whose Solomon has no vault on that system, or a helper without the service, skips this part. The program is `scripts/release/helper/smoke`; it runs only on a CI runner.
+2. `helper_smoke` installs that candidate on Linux, Windows and macOS over the published helper, with the client code path, then goes back to the published helper and returns to the candidate. Each step checks the digest, `version`, the service and that Agent Permissions did not change. It also stores a key through the signed Solomon of the release and follows it after every step, a service restart and a daemon restart: the key is no longer in `config.toml`, reaches its provider, and stays closed to other processes. The candidate must then serve the newest nightly the same way. A release whose Solomon has no vault on that system, or a helper without the service, skips this part. The program is `scripts/release/helper/smoke`; it runs only on a CI runner.
 3. `helper_publish` waits for the tests of the same run, then uploads the same binaries, the assets before the manifest. It stops if the latest release or its manifest changed in the meantime, and leaves the revision to a newer push when there is one.
 4. `helper_published` installs the revision as a client. If publishing or this check fails, `helper_rollback` restores the saved manifest and deletes that revision's assets. Clients stop accepting the revision as soon as the manifest is restored. The rollback then downloads the manifest again and fails loudly if it is unsigned or still lists the revision.
 
