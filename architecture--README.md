@@ -18,6 +18,7 @@ How Solomon is structured in Go: entry points, runtime loop, LLM layer, tools, p
 | [plan-vs-build.md](architecture--plan-vs-build) | Modes, prompts, native tool sets, legacy syntax in templates |
 | [llm-layer.md](architecture--llm-layer) | Streaming, params, images, stream integrity, legacy early stop |
 | [native-tools.md](architecture--native-tools) | Tool router, plan/build tools, legacy XML parse and validation |
+| [background-runs.md](architecture--background-runs) | Background scripts and shell processes, ports on localhost, logs |
 | [mcp-integration.md](architecture--mcp-integration) | MCP config, manager, adapter, runtime wiring |
 | [research.md](architecture--research) | Asynchronous deep research jobs, web routing, persistence, and GUI/terminal surfaces |
 | [sessions-and-storage.md](architecture--sessions-and-storage) | `chatstore`, `project`, `paths` |

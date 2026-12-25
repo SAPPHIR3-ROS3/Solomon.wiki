@@ -65,7 +65,7 @@ Il pulsante della GUI compare solo quando la release pubblicata supera la versio
 
 ## Transcript osservabile nella GUI
 
-La GUI usa una superficie di transcript condivisa per le chat reali. Il renderer è in [`gui/src/chat/ChatView.tsx`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/gui/src/chat/ChatView.tsx) e riceve i messaggi e gli eventi streaming dal client collegato al daemon.
+La GUI usa una superficie di transcript condivisa per le chat reali. Il renderer è in [`gui/src/chat/ChatView.tsx`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/gui/src/chat/ChatView.tsx) e riceve i messaggi e gli eventi streaming dal client collegato al daemon.
 
 La superficie mostra:
 
@@ -96,7 +96,7 @@ Le etichette e i controlli dell'interfaccia sono in inglese anche quando il cont
 
 ## Terminale
 
-Il terminale resta la superficie completa per configurazione, automazione e diagnostica. La REPL interattiva (`solomon`, oppure `solomon tui`) è un client del PTY supervisionato dal daemon; `solomon exec` resta invece un comando headless diretto, adatto alle pipeline. In particolare il terminale consente di:
+Il terminale resta la superficie completa per configurazione, automazione e diagnostica. La REPL interattiva (`solomon`, oppure `solomon tui`) è un client del PTY supervisionato dal daemon; `solomon exec` esegue un singolo prompt nel daemon, che avvia se è spento, ed è adatto alle pipeline. In particolare il terminale consente di:
 
 - collegare provider e autenticazioni;
 - modificare configurazioni avanzate;

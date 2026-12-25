@@ -154,8 +154,8 @@ Roots are configured per manager and Solomon's runtime supplies the current proj
 
 ## Related code
 
-- [`internal/mcp/manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/mcp/manager.go)
-- [`internal/agent/runtime/mcp.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/runtime/mcp.go)
+- [`internal/mcp/manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/mcp/manager.go)
+- [`internal/agent/runtime/mcp.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/runtime/mcp.go)
 
 ## See also
 

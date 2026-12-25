@@ -10,7 +10,7 @@ AI-assisted contributions are welcome. The human submitting the change is respon
 
 ## Prerequisites and checkout
 
-Install Git, Go at the version required by [go.mod](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/go.mod), Node.js 22+ with npm, and GNU Make. Native desktop development additionally requires the platform toolchain: GTK3/WebKitGTK 4.1 development packages on Linux, Xcode Command Line Tools on macOS, or the Windows desktop build prerequisites and WebView2. The CLI build does not require the Linux desktop headers.
+Install Git, Go at the version required by [go.mod](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/go.mod), Node.js 22+ with npm, and GNU Make. Native desktop development additionally requires the platform toolchain: GTK3/WebKitGTK 4.1 development packages on Linux, Xcode Command Line Tools on macOS, or the Windows desktop build prerequisites and WebView2. The CLI build does not require the Linux desktop headers.
 
 ```bash
 git clone https://github.com/SAPPHIR3-ROS3/Solomon.git

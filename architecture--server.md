@@ -12,7 +12,7 @@ The `solomon server` process is a user-scoped, detached local service. It can be
 
 In addition to `GET /health`, the server exposes the project, chat, customization,
 model and terminal APIs below. A chat run constructs the same
-`internal/agent/runtime.Runtime` used by `solomon exec --json`; the GUI receives
+`internal/agent/runtime.Runtime` used by `solomon exec --json`, which also runs in the daemon; the GUI receives
 its machine events over an SSE stream and reads the persisted session for the
 final snapshot. The run belongs to the daemon, not to an individual HTTP
 connection: a browser reload only closes its SSE subscription, and a later
@@ -54,6 +54,9 @@ Customization, model and terminal routes are also daemon-owned:
 | `GET /__solomon/terminal?path=...` (WebSocket upgrade) | Attach to a daemon-owned shell PTY with replay and resize. Add `mode=tui` for the Solomon REPL. |
 | `POST /__solomon/language-query` | Query a language server for a Solomon process outside the daemon. Served only to local processes of the same user; see [Language server](architecture--native-tools#language-server). |
 | `POST /__solomon/language?project=<id>` | Run one `languageServer` operation (definition, references, rename and the others) for the GUI editor or a terminal client; see [Editor and terminal access](architecture--native-tools#editor-and-terminal-access). |
+| `GET /__solomon/console` (WebSocket upgrade) | Run `exec`, `add` or `remove` for a terminal client: events, output and questions go to the terminal, answers and Ctrl+C come back. Served only to local processes of the same user. |
+| `GET /__solomon/acp` (WebSocket upgrade) | ACP server (`internal/server/editor`) behind `solomon acp`. Served only to local processes of the same user. |
+| `GET/POST /__solomon/update`, `GET/POST /__solomon/helper-update` | Update state and actions for the GUI, `solomon upgrade` and the terminal interface. Only the daemon looks for releases. |
 | `GET /__solomon/pprof/<kind>` | Capture a pprof profile. Served only to the local host; see [Profiling](development--profiling). |
 
 The browser and Wails GUI use these same daemon routes. The daemon owns every
@@ -172,14 +175,14 @@ sessions; the client then starts a fresh session instead of retrying a dead id.
 
 ## Code map and tests
 
-- [`cmd/solomon/server/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/99e7e40090d8983c024f3f4f5ed257b31635119a/cmd/solomon/server) owns command parsing, detaching, logs, and lifecycle requests (including stale-state reclaim on `stop`).
-- [`internal/server/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/server/service.go) owns listening, state, health, Vite startup, proxying, and shutdown.
-- [`internal/server/chat_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/server/chat_api.go) owns daemon chat runs, SSE replay and persisted snapshots.
-- [`internal/server/project_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/server/project_api.go), [`customization/api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/server/customization/api.go) and [`model_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/server/model_api.go) own the non-chat GUI surfaces.
-- [`internal/server/terminal/manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/server/terminal/manager.go) and [`terminal/api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/server/terminal/api.go) own PTY sessions, output replay, resize and WebSocket attachment.
-- [`internal/server/process_windows.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/server/process_windows.go) / [`process_unix.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/server/process_unix.go) own child-process teardown and server/Vite force-stop cleanup.
-- [`scripts/desktop_dev.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/scripts/desktop_dev.go) reads the server state and starts Wails with its current local server URL.
-- [`test/server_runtime_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/test/server_runtime_test.go) starts real local server processes with a fake Vite command to verify health, proxying, stop, and child cleanup.
+- [`cmd/solomon/server/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/cmd/solomon/server) owns command parsing, detaching, logs, and lifecycle requests (including stale-state reclaim on `stop`).
+- [`internal/server/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/server/service.go) owns listening, state, health, Vite startup, proxying, and shutdown.
+- [`internal/server/chat_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/server/chat_api.go) owns daemon chat runs, SSE replay and persisted snapshots.
+- [`internal/server/project_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/server/project_api.go), [`customization/api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/server/customization/api.go) and [`model_api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/server/model_api.go) own the non-chat GUI surfaces.
+- [`internal/server/terminal/manager.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/server/terminal/manager.go) and [`terminal/api.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/server/terminal/api.go) own PTY sessions, output replay, resize and WebSocket attachment.
+- [`internal/server/process_windows.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/server/process_windows.go) / [`process_unix.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/server/process_unix.go) own child-process teardown and server/Vite force-stop cleanup.
+- [`scripts/desktop_dev.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/scripts/desktop_dev.go) reads the server state and starts Wails with its current local server URL.
+- [`test/server_runtime_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/test/server_runtime_test.go) starts real local server processes with a fake Vite command to verify health, proxying, stop, and child cleanup.
 
 ## See also
 

@@ -30,8 +30,14 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `cmd/solomonh/vaultsvc/machosign/` | Ad-hoc signature with the hardened runtime for the macOS daemon copy | [Vault](architecture--vault#hardening) |
 | `cmd/solomonh/service/` | Runs and installs the system service of the helper: Windows service, systemd unit, OpenRC script, start on request, launchd daemon | [Vault](architecture--vault) |
 | `internal/acp/` | ACP transport, session lifecycle, model configuration and client integration | [ACP integration](user-guide--acp) |
+| `internal/acp/bridge/` | `solomon acp`: relays stdio to the daemon and resumes sessions after it restarts | [ACP integration](user-guide--acp) |
+| `internal/catalog/` | Model catalog of the configured providers, discovered and cached by the daemon | [LLM layer](architecture--llm-layer) |
+| `internal/daemon/` | Client side of the daemon: state, discovery, start on demand, calls | [Local server](architecture--server) |
+| `internal/daemon/console/` | Commands that run in the daemon and print in a terminal | [Startup and CLI](architecture--startup-and-cli) |
+| `internal/daemon/release/` | Update state and actions of the daemon, for terminal clients | [Local server](architecture--server) |
 | `internal/modelreasoning/` | Automatic provider reasoning capability decoding and model-scoped metadata cache | [ACP integration](user-guide--acp) |
 | `internal/server/` | Local HTTP host: health, Vite reverse proxy, process lifecycle | [Local server](architecture--server) |
+| `internal/server/editor/` | ACP server hosted by the daemon: sessions, prompts, permissions | [ACP integration](user-guide--acp) |
 | `internal/server/customization/` | Customization HTTP APIs for rules, skills, models, and agents | [Local server](architecture--server) |
 | `internal/server/httpx/` | Shared HTTP request decoding and response helpers | [Local server](architecture--server) |
 | `internal/server/quota/` | Provider quota parsing and reset APIs | [Local server](architecture--server) |
@@ -43,6 +49,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/agent/slash/` | Slash command dispatch (`dispatch.go`) | [Skills and slash](architecture--skills-and-slash) |
 | `internal/agent/runtime/` | REPL, turns, session I/O, MCP init, Cursor hooks | [Runtime hub](architecture--runtime) |
 | `internal/agent/filelocks/` | Registry of the files that running agents reserve or edit | [Native tools](architecture--native-tools#file-locks-between-agents) |
+| `internal/agent/runs/` | Registry, logs and result delivery of background scripts and shell processes | [Background runs](architecture--background-runs) |
 | `internal/agent/shellscope/` | Files that a shell command may change, read from its text | [Agent turn pipeline](architecture--agent-turn-pipeline#tool-call-batches) |
 | `internal/agent/subagent/` | Active subagent registry and lifecycle tracking | [Runtime hub](architecture--runtime) |
 | `internal/agent/runtime/btw/` | Transient `/btw` side questions and output buffering | [Agent turn pipeline](architecture--agent-turn-pipeline#btw-side-stream) |
@@ -146,6 +153,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 | Path | Role | Article |
 |------|------|---------|
 | `internal/processconsole/` | Hidden Windows consoles for background rebuild commands and their subprocesses | [Building and releases](development--building-and-releases) |
+| `internal/portrelay/` | Ports of sandboxed background processes on `localhost` | [Background runs](architecture--background-runs#ports) |
 | `internal/processidentity/` | Process creation identity for safe lifecycle cleanup on Linux, macOS and Windows | [Building and releases](development--building-and-releases) |
 | `internal/lifecycle/` | Linux, Windows and macOS daemon/client update coordination and recovery | [Building and releases](development--building-and-releases) |
 | `internal/sourcebuild/` | Detached `make hot-install` coordinator for rebuilding a running Solomon from a source checkout | [Building and releases](development--building-and-releases#rebuild-from-inside-solomon) |
@@ -169,7 +177,6 @@ Deep dives stay in linked articles; this file is the single checklist.
 | `internal/modelsapi/` | List models from provider API | [Supporting packages](architecture--supporting-packages) |
 | `internal/networkhttp/` | Refresh HTTP connection pools when system routes change and before retries | [Supporting packages](architecture--supporting-packages) |
 | `internal/networkpolicy/` | Persist interface selection, identify network devices, and control Solomon access through interfaces and Tailscale MagicDNS | [Interface and terminal](user-guide--interface-and-terminal) |
-| `internal/modelcatalogcache/` | Persistent cache for provider model catalog lookups | [Supporting packages](architecture--supporting-packages) |
 | `internal/modelsdev/` | Development model catalog source and normalization | [Supporting packages](architecture--supporting-packages) |
 | `internal/logo/` | ASCII banner | [Supporting packages](architecture--supporting-packages) |
 | `internal/auth/anthropic/claude/` | Claude Sub OAuth, token refresh, shared SDK client and Claude Code version lookup/cache | [LLM layer](architecture--llm-layer) |
@@ -195,7 +202,7 @@ Deep dives stay in linked articles; this file is the single checklist.
 
 ## `toolenv` — tool execution context
 
-Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
+Native tools receive an [`Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/toolenv/env.go) built by [`Runtime.toolEnv()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/runtime/exec.go). The type lives in `internal/agent/toolenv/`; `internal/agent/tools/env.go` re-exports it as `tools.Env` so handlers stay in the `tools` package without import cycles.
 
 | Field | Set by runtime | Used for |
 |-------|----------------|----------|
@@ -294,7 +301,6 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/profiling/` | Support |
 | `internal/support/` | Support |
 | `internal/support/launcher/` | Support |
-| `internal/modelcatalogcache/` | Support |
 | `internal/modelsapi/` | Support |
 | `internal/modelsdev/` | Support |
 | `internal/pathglob/` | Feature |
@@ -313,6 +319,12 @@ When adding a tool that needs runtime state, extend `toolenv.Env` first, wire fi
 | `internal/roles/scoring/` | Feature |
 | `internal/search/` | Feature |
 | `internal/server/` | Core |
+| `internal/server/editor/` | Integration |
+| `internal/acp/bridge/` | Integration |
+| `internal/catalog/` | Core |
+| `internal/daemon/` | Core |
+| `internal/daemon/console/` | Core |
+| `internal/daemon/release/` | Core |
 | `internal/sandbox/compile/` | Feature |
 | `internal/sandbox/host/` | Feature |
 | `internal/sandbox/ipc/` | Feature |

@@ -19,11 +19,11 @@ Built-in OpenAI function tools implemented in Go (plan and build sets), plus rou
 | `docs_retrieval.go` | Embedded docs BM25 search (`docsRetrieval`) |
 | `generate_image.go`, `list_image_models.go`, `crop_image.go` | Image generation (`generateImage`), image model listing (`listImageModels`) and aspect ratio cropping (`cropImage`) |
 | `generate_video.go`, `list_video_models.go` | Video generation (`generateVideo`) and video model listing with limits and prices (`listVideoModels`) |
-| `visuals.go` | Ready-made HTML widgets (`createChart`, `createForm`, `createMockup`, `createCalculator`, `createExplainer`, `createComparison`) built by [`internal/widgets/pages/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/widgets/pages) |
-| `create_widget.go` | Chat widgets (`createWidget`, `listWidgets`) backed by [`internal/widgets/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/widgets) |
+| `visuals.go` | Ready-made HTML widgets (`createChart`, `createForm`, `createMockup`, `createCalculator`, `createExplainer`, `createComparison`) built by [`internal/widgets/pages/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/widgets/pages) |
+| `create_widget.go` | Chat widgets (`createWidget`, `listWidgets`) backed by [`internal/widgets/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/widgets) |
 | `chat_media.go`, `export_media.go` | `chat://` paths of conversation media and saving copies as files (`exportMedia`) |
 | `exec.go` | `Exec`, `resolveToolInvocation`, dispatch |
-| `env.go` | Type alias to [`internal/agent/toolenv/Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/toolenv/env.go) |
+| `env.go` | Type alias to [`internal/agent/toolenv/Env`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/toolenv/env.go) |
 | `internal/agent/toolenv/` | Canonical `Env` definition (avoids import cycles) |
 | `dump_*.go` | Text descriptions for system prompt |
 | `internal/tooling/parse.go`, `reflect.go` | Invocation parse and reflection |
@@ -53,6 +53,7 @@ Built-in OpenAI function tools implemented in Go (plan and build sets), plus rou
 | `exportMedia` | deferred (orchestrate / legacy XML); copies widgets or `chat://` images to the project folder, or wherever the Files access level allows |
 | `deepResearch`, `researchStatus` | chat native; deferred in agent mode (orchestrate / legacy XML) |
 | `searchTools`, `orchestrate`, `switchMode` | agent |
+| `activeRuns`, `runLogs` | agent; control background scripts and shell processes and read their output, see [Background runs](architecture--background-runs) |
 | `parallel`, `shared` (catalog entries for `sdk.Parallel` and `sdk.Shared*`) | orchestrate SDK only; see [Parallel branches](architecture--plan-vs-build#parallel-branches) |
 | `fetchWeb`, `webSearch`, `switchMode` | chat |
 | `customizeUI` | agent and chat; prepare and switch Solomon's frontend without restarting the daemon |
@@ -99,7 +100,7 @@ in [Deep research](architecture--research).
 
 ## File locks between agents
 
-Agents that work on the same project, in different chats, terminals or subagents, coordinate through [`internal/agent/filelocks/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/filelocks). The registry is `run/file-locks.json` in the Solomon home, shared by every Solomon process of the user.
+Agents that work on the same project, in different chats, terminals or subagents, coordinate through [`internal/agent/filelocks/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/filelocks). The registry is `run/file-locks.json` in the Solomon home, shared by every Solomon process of the user.
 
 - `sdk.LockFiles(paths, waitSeconds, intent)` reserves files or folders. Edits by other agents to a locked path fail and name the holder and its intent. `waitSeconds` (up to 60) waits for the path to become free. The whole project cannot be locked.
 - `sdk.UnlockFiles(paths, intent)` releases them, or all of the agent's locks when `paths` is empty. `sdk.ListFileLocks(intent)` lists the locks and the files edited recently by running agents.
@@ -124,7 +125,7 @@ Agents that work on the same project, in different chats, terminals or subagents
 | `status` | Languages of the project and the state of their servers |
 
 - **Positions** are 1-based and count characters. A symbol is given as `symbol` plus `line`, as `line` plus `column`, or as `symbol` alone, which selects its declaration in the file.
-- **The daemon owns every server.** The editor, chats, `solomon exec`, ACP clients and the terminal interface use the same sessions; processes other than the daemon send their queries to `POST /__solomon/language-query` and start the daemon if it is off. The calling process keeps the permission checks and applies the edits.
+- **The daemon owns every server.** The editor, chats, `solomon exec`, ACP clients and the terminal interface use the same sessions; processes other than the daemon, such as the terminal interface, send their queries to `POST /__solomon/language-query` and start the daemon if it is off. The calling process keeps the permission checks and applies the edits.
 - **Sessions** belong to a project, server command, settings and permission set. They are reused across calls and chats, stop after 15 idle minutes, and are limited to eight. Before each query the session compares the project with the disk and reports created, changed and deleted files to the server.
 - **Open editors**: a file open in the editor has one copy in the server. Unsaved text takes priority over the disk, for the agent too, and the result says so. Refactoring a file with unsaved changes is refused.
 - **Incomplete results** are marked with `incomplete` while the server is still indexing. `Definition` and the other slice helpers return an error in that case.
@@ -191,7 +192,7 @@ When `[[roles.subagent]]` is configured in `config.toml`, the primary agent can 
 
 Role rows are validated on **config load and save**: provider must exist in `[providers]`, the provider API must be reachable, and the model id must appear in that provider’s model list (`ListModelsForProviderAll`, same path as `/models`). Runtime `subagent` calls also require `roleProvider` + `roleModel` to match a configured pool row (`listSubAgents`). Invalid pairs are rejected with a hint to call `listSubAgents`. Resume and deferred nested spawns restore `role_provider` / `role_model` from the subsession or pending spawn payload when omitted.
 
-Config schema: [`config.Roles`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/config/roles.go). Manual table model: [`internal/roles/table.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/roles/table.go).
+Config schema: [`config.Roles`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/config/roles.go). Manual table model: [`internal/roles/table.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/roles/table.go).
 
 ## `editFile` semantics (build)
 
@@ -219,7 +220,7 @@ Cursor `Grep`, `Glob`, and `SemanticSearch` map to `find` via the sidecar bridge
 
 ## Router flow
 
-Legacy XML invocations (when `[tools].legacy` is enabled) are parsed by [`internal/tooling/legacy_xml.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/tooling/legacy_xml.go) and [`legacy_stream.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/tooling/legacy_stream.go); tool names are validated against the active native + MCP tool set before execution.
+Legacy XML invocations (when `[tools].legacy` is enabled) are parsed by [`internal/tooling/legacy_xml.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/tooling/legacy_xml.go) and [`legacy_stream.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/tooling/legacy_stream.go); tool names are validated against the active native + MCP tool set before execution.
 
 | Config | Request carries API tool schemas | Parser accepts |
 |--------|----------------------------------|----------------|
@@ -243,7 +244,7 @@ flowchart TD
 
 ## `toolenv`
 
-Passed into every native tool via [`tools.Exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/tools/exec.go). The struct is defined in [`internal/agent/toolenv/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/toolenv/env.go) and re-exported as `tools.Env` in [`tools/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/tools/env.go). Runtime builds it per invocation in [`Runtime.toolEnv(inv)`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/runtime/exec.go), including the invocation's checkpoint sequence so concurrent edits remain associated with the right tool call.
+Passed into every native tool via [`tools.Exec`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/tools/exec.go). The struct is defined in [`internal/agent/toolenv/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/toolenv/env.go) and re-exported as `tools.Env` in [`tools/env.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/tools/env.go). Runtime builds it per invocation in [`Runtime.toolEnv(inv)`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/runtime/exec.go), including the invocation's checkpoint sequence so concurrent edits remain associated with the right tool call.
 
 | Field | Purpose |
 |-------|---------|
@@ -266,8 +267,8 @@ To add a new callback: extend `toolenv.Env`, wire it in `runtime/exec.go`, use i
 
 ## Related code
 
-- [`internal/agent/tools/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/tools/exec.go)
-- [`internal/agent/runtime/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/runtime/exec.go)
+- [`internal/agent/tools/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/tools/exec.go)
+- [`internal/agent/runtime/exec.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/runtime/exec.go)
 
 ## See also
 

@@ -41,17 +41,18 @@ flowchart TD
   user --> parse --> apply --> trunc --> persist
 ```
 
-Exact slash names and branch rules: [`checkpoint_cmds.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/commands/checkpoint_cmds.go).
+Exact slash names and branch rules: [`checkpoint_cmds.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/commands/checkpoint_cmds.go).
 
 ## File staging
 
-`editFile` calls record a per-session staging log under `chats/<session-id>/staging/` (baselines on first touch, operations in the order they happened, tagged with checkpoint seq and branch suffix). `ApplyGotoCheckpoint` and `ApplyRewindCheckpoint` replay the baselines and the operations that belong to the target's timeline (`checkpoint.NewTimeline`) on the project root, then change the transcript. Shell mutations are not staged.
+`editFile` calls record a per-session staging log under `chats/<session-id>/staging/` (baselines on first touch, operations in the order they happened, tagged with checkpoint seq and branch suffix). `ApplyGotoCheckpoint` and `ApplyRewindCheckpoint` replay the baselines and the operations that belong to the target's timeline (`checkpoint.NewTimeline`) on the project root, then change the transcript.
 
 - An edit belongs to the checkpoint of the chat when it happens. A synchronous subagent uses the tool call that started it; a background subagent uses the chat's latest checkpoint at the time of each edit. The subagent's own checkpoint numbers only label its transcript.
 - `/goto` keeps the edits of every branch, so jumping back to a branch restores its files. Branch suffixes are unique within a session.
 - `/rewind` removes the discarded edits from the log, because later checkpoints reuse their numbers.
 - Compaction restarts the numbers. Edits made before it become part of the starting state and are never undone (`Store.EnterEpoch`).
-- Both commands first stop the chat's background subagents and drop their undelivered results.
+- Shell commands are undone when their text names the files they change, as `mv`, `rm`, `sed -i` and `>` do. Directories are followed up to 1000 files and 64 MB per command. When a discarded command changed something else, both commands say that it may not have been undone completely.
+- Both commands first stop the chat's background subagents and scripts and drop their undelivered results. Shell processes started with `sdk.StartShell` keep running.
 
 ## Git OID
 
@@ -63,8 +64,8 @@ Exact slash names and branch rules: [`checkpoint_cmds.go`](https://github.com/SA
 
 ## Related code
 
-- [`internal/checkpoint/label.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/checkpoint/label.go)
-- [`internal/agent/runtime/checkpoint.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/runtime/checkpoint.go)
+- [`internal/checkpoint/label.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/checkpoint/label.go)
+- [`internal/agent/runtime/checkpoint.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/runtime/checkpoint.go)
 
 ## See also
 

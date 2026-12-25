@@ -8,10 +8,10 @@
 
 | Mode | Set by | Native tools (OpenAI) |
 |------|--------|------------------------|
-| **`agent`** | `/agent`, default (`NewRuntime`) | `searchTools`, `orchestrate`, `subagent`, `listSubAgents`, skills, research, `switchMode`, `docsRetrieval` |
+| **`agent`** | `/agent`, default (`NewRuntime`) | `searchTools`, `orchestrate`, `activeRuns`, `runLogs`, `subagent`, `listSubAgents`, skills, research, `switchMode`, `docsRetrieval` |
 | **`chat`** | `/chat` | `fetchWeb`, `webSearch`, research, `switchMode`, `docsRetrieval` |
 
-Connected MCP tools are deferred in agent mode. Use `searchTools` for their schemas, then invoke them from `orchestrate` as `sdk.mcp.<tool>(intent, args)`. Resources and prompts remain host-managed through the MCP manager API. See [`toolParams`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/runtime/mcp.go), [`modeAllowed`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/internal/agent/tools/exec.go).
+Connected MCP tools are deferred in agent mode. Use `searchTools` for their schemas, then invoke them from `orchestrate` as `sdk.mcp.<tool>(intent, args)`. Resources and prompts remain host-managed through the MCP manager API. See [`toolParams`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/runtime/mcp.go), [`modeAllowed`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/ae29e4d22dfc3c6eb68e9ae4638ba41a91fe7c44/internal/agent/tools/exec.go).
 
 Deep research follows the same distinction: chat receives `deepResearch` and
 `researchStatus` as native tools, while agent mode discovers their deferred
@@ -32,7 +32,7 @@ Every invocation entering `tools.Exec` emits lifecycle records through Solomon's
 
 `sdk.Parallel(n, fn)` runs `fn(i)` for `i` from 0 to n-1 as concurrent branches, with at most 8 active and up to 256 in total. WASM instances cannot be cloned, so every branch is a new instance of the same compiled module. It replays the script from the start, answering each SDK call from the main script's recorded results without running the tool again. When it reaches the `sdk.Parallel` call it receives its branch index, runs `fn(i)`, reports the JSON-encoded result and exits. Replay works because the sandbox gives scripts fake clocks and a deterministic random source. A branch whose calls differ from the recording fails with a divergence error.
 
-Each branch has its own error, so a failure or panic does not stop the others. Branch output is muted during replay; after the fork it is collected and appended to the script output as `[branch i]`. Branches cannot call `sdk.Parallel`. The whole script has 8 minutes, each branch has 5 minutes from its fork, and time spent waiting for approvals is not counted. Stopping the turn kills the worker process together with every branch and in-flight call. Using `sdk.Parallel` raises the tool call cap from 256 to 1024. Every instance is limited to 1 GiB of memory.
+Each branch has its own error, so a failure or panic does not stop the others. Branch output is muted during replay; after the fork it is collected and appended to the script output as `[branch i]`. Branches cannot call `sdk.Parallel`. The script and its branches share one time limit, 30 minutes unless the call sets another, and time spent waiting for approvals is not counted. See [Background runs](architecture--background-runs). Stopping the turn kills the worker process together with every branch and in-flight call. Using `sdk.Parallel` raises the tool call cap from 256 to 1024. Every instance is limited to 1 GiB of memory.
 
 Branches do not share Go memory. The `sdk.Shared*` helpers keep JSON values in the worker: `SharedSet`, `SharedGet`, `SharedDelete`, the atomic `SharedUpdate`, and explicit per-key `SharedLock`/`SharedUnlock` served in arrival order. A branch's locks are released when it ends, and the main script must release its own before calling `sdk.Parallel`.
 
