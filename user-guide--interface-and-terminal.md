@@ -65,7 +65,7 @@ Il pulsante della GUI compare solo quando la release pubblicata supera la versio
 
 ## Transcript osservabile nella GUI
 
-La GUI usa una superficie di transcript condivisa per le chat reali. Il renderer è in [`gui/src/chat/ChatView.tsx`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/873388f0d454de24d90da4bb0d1a45944066fbd3/gui/src/chat/ChatView.tsx) e riceve i messaggi e gli eventi streaming dal client collegato al daemon.
+La GUI usa una superficie di transcript condivisa per le chat reali. Il renderer è in [`gui/src/chat/ChatView.tsx`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/99e7e40090d8983c024f3f4f5ed257b31635119a/gui/src/chat/ChatView.tsx) e riceve i messaggi e gli eventi streaming dal client collegato al daemon.
 
 La superficie mostra:
 
