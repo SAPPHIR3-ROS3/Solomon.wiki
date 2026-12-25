@@ -8,12 +8,12 @@ An agent can leave an `orchestrate` script or a shell process running while it d
 
 | Path | Role |
 |------|------|
-| [`internal/agent/runs/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/agent/runs) | Registry, logs, saved records, delivery inbox |
-| [`internal/agent/tools/script_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/agent/tools/script_run.go) | Runs of `orchestrate`, promotion to the background |
-| [`internal/agent/tools/shell_background.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/agent/tools/shell_background.go) | Runs of `sdk.StartShell` |
-| [`internal/agent/tools/active_runs.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/agent/tools/active_runs.go) | The native tools `activeRuns` and `runLogs` |
-| [`internal/portrelay/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/portrelay) | Ports of a sandboxed process on `localhost` |
-| [`internal/agent/runtime/completions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/internal/agent/runtime/completions.go) | Delivery of results to the agent |
+| [`internal/agent/runs/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/d174f73955783c399f3ddac91dc0d41469273ba3/internal/agent/runs) | Registry, logs, saved records, delivery inbox |
+| [`internal/agent/tools/script_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/d174f73955783c399f3ddac91dc0d41469273ba3/internal/agent/tools/script_run.go) | Runs of `orchestrate`, promotion to the background |
+| [`internal/agent/tools/shell_background.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/d174f73955783c399f3ddac91dc0d41469273ba3/internal/agent/tools/shell_background.go) | Runs of `sdk.StartShell` |
+| [`internal/agent/tools/active_runs.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/d174f73955783c399f3ddac91dc0d41469273ba3/internal/agent/tools/active_runs.go) | The native tools `activeRuns` and `runLogs` |
+| [`internal/portrelay/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/d174f73955783c399f3ddac91dc0d41469273ba3/internal/portrelay) | Ports of a sandboxed process on `localhost` |
+| [`internal/agent/runtime/completions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/d174f73955783c399f3ddac91dc0d41469273ba3/internal/agent/runtime/completions.go) | Delivery of results to the agent |
 
 ## Scripts
 
@@ -44,10 +44,16 @@ Ports are declared at the start, and the approval shows them. A port in use on t
 | System | How the port is opened |
 |--------|------------------------|
 | Linux, also with Docker and Podman | Solomon listens on both loopback addresses |
-| macOS | The sandbox shares the loopback of the computer; the profile allows the declared ports |
-| Windows | The process occupies one loopback address, Solomon the other, and the commands of the chat share the AppContainer of the process. Use `localhost`, not `127.0.0.1` |
+| macOS | The sandbox shares the loopback of the computer; the profile allows only the declared ports. The profile cannot tell `0.0.0.0` from `localhost`, so Solomon occupies the declared ports on all other addresses of the computer, without listening, and follows network changes |
+| Windows | The process occupies one loopback address, Solomon the other, and the commands of the chat share the AppContainer of the process. Outside the sandbox use `localhost`, not `127.0.0.1` |
+
+On Windows a sandboxed command that connects to `localhost` without the Web proxy and tries one address after the other, such as a Python socket, waits about 20 seconds before the address of the process answers. Such a command should use the address the process listens on. A sandboxed command cannot connect directly to a process that runs on the host and listens on every address.
 
 Docker and Podman on macOS and Windows cannot open ports. A process that runs on the host opens its ports itself, so it must listen on `localhost`.
+
+### Stopping
+
+Stopping a process also ends its children, including those in a session of their own. A process that detached itself completely (its parent already ended) can survive on the host and in the macOS sandbox: the result then says which declared ports are still open, and on macOS they stay closed to the network until it ends.
 
 ### File changes
 
@@ -59,8 +65,8 @@ Files that a process changes while a turn is running appear among the changes of
 
 ## Related tests
 
-- [`test/background_scripts_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/test/background_scripts_test.go)
-- [`test/background_shells_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/55b15f9ab1581da72bfe0780f8c9d7bca7d657e7/test/background_shells_test.go)
+- [`test/background_scripts_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/d174f73955783c399f3ddac91dc0d41469273ba3/test/background_scripts_test.go)
+- [`test/background_shells_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/d174f73955783c399f3ddac91dc0d41469273ba3/test/background_shells_test.go)
 
 ## See also
 
