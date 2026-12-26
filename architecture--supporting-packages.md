@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Map of `internal/` packages that support the REPL, tools, auth, and UX but are not the core turn loop. Core orchestration lives in [`internal/agent/runtime/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/runtime) — see [Runtime hub](architecture--runtime) and [Agent turn pipeline](architecture--agent-turn-pipeline). Every package path: [Package index](architecture--package-index).
+Map of `internal/` packages that support the REPL, tools, auth, and UX but are not the core turn loop. Core orchestration lives in [`internal/agent/runtime/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/runtime) — see [Runtime hub](architecture--runtime) and [Agent turn pipeline](architecture--agent-turn-pipeline). Every package path: [Package index](architecture--package-index).
 
 ## Packages
 
@@ -36,7 +36,7 @@ Map of `internal/` packages that support the REPL, tools, auth, and UX but are n
 |--------|---------|-----|
 | `tooling.ExtractToolInvocations`, `LegacyStreamWriter` | `tooling` | Legacy XML tool blocks; early stop at `</tool_calls>` |
 | `tooloutput.Service`, `applyToolOutput` | `tooloutput` | Truncation and spill from agent turn pipeline |
-| `compression.Compress`, `compression.Segments` | `compression` | Shorter JSON, log and search results for the model, ported from [Headroom](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/compression/NOTICE) |
+| `compression.Compress`, `compression.Segments` | `compression` | Shorter JSON, log and search results for the model, ported from [Headroom](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/compression/NOTICE) |
 | `search.Engine` implementations | `search` | Called from `web_search.go`; `internal` resolves to the runtime MCP router |
 | `webfetch.Fetcher` implementations | `webfetch` | Called from `fetch_web.go`; `internal` resolves to the runtime MCP fetch router |
 | `logging.Log`, `Configure` | `logging` | Startup in `main`, tool errors |
@@ -53,21 +53,21 @@ Map of `internal/` packages that support the REPL, tools, auth, and UX but are n
 
 ## Tool output spill
 
-When a tool result exceeds `[tool_output]` limits, `tooloutput.Service` keeps a truncated summary for the model and writes the full body under `~/.solomon/projects/<id>/temp/`. The file name carries the owning chat ID, so spills stay readable after a restart; they are removed only with their chat. Deleting a chat records it in `chat_deletion` in the same transaction, and the server retries any removal that did not finish at its next start. User guide: [Data layout — Tool output spill](user-guide--data-layout#tool-output-spill-temp). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/tooloutput_test.go), [`test/tool_output_integration_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/tool_output_integration_test.go).
+When a tool result exceeds `[tool_output]` limits, `tooloutput.Service` keeps a truncated summary for the model and writes the full body under `~/.solomon/projects/<id>/temp/`. The file name carries the owning chat ID, so spills stay readable after a restart; they are removed only with their chat. Deleting a chat records it in `chat_deletion` in the same transaction, and the server retries any removal that did not finish at its next start. User guide: [Data layout — Tool output spill](user-guide--data-layout#tool-output-spill-temp). Tests: [`test/tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/tooloutput_test.go), [`test/tool_output_integration_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/tool_output_integration_test.go).
 
 ## Third-party licenses
 
-[`internal/licenses/catalog.json`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/licenses/catalog.json) holds the licenses of the direct dependencies only: the Go modules that `go.mod` does not mark as indirect, the `dependencies` of the GUI and of the Claude and Cursor integrations, and code or data copied into the repository (Headroom, icons, grammars). Transitive and development dependencies are left out. It is embedded in the binary and read by `/license` and by `GET /__solomon/licenses`, which feeds Settings → Licenses.
+[`internal/licenses/catalog.json`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/licenses/catalog.json) holds the licenses of the direct dependencies only: the Go modules that `go.mod` does not mark as indirect, the `dependencies` of the GUI and of the Claude and Cursor integrations, and code or data copied into the repository (Headroom, icons, grammars). Transitive and development dependencies are left out. It is embedded in the binary and read by `/license` and by `GET /__solomon/licenses`, which feeds Settings → Licenses.
 
-After adding or removing a dependency, install the npm dependencies of the GUI and of both integrations, then run `go run ./scripts/licenses` from the repository root. Copied code must be added by hand to [`scripts/licenses/components.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/scripts/licenses/components.go). [`test/license_catalog_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/license_catalog_test.go) fails when the catalog differs from the direct Go modules and npm packages.
+After adding or removing a dependency, install the npm dependencies of the GUI and of both integrations, then run `go run ./scripts/licenses` from the repository root. Copied code must be added by hand to [`scripts/licenses/components.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/scripts/licenses/components.go). [`test/license_catalog_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/license_catalog_test.go) fails when the catalog differs from the direct Go modules and npm packages.
 
 ## ChatGPT Sub auth
 
-Providers with ChatGPT subscription OAuth store tokens in `config.toml` today. Flow: browser PKCE via [`oauth.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/auth/openai/codex/oauth.go) → refresh via [`Refresh`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/auth/openai/codex/oauth.go) → request shaping in [`chatgpt_middleware.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/auth/openai/codex/chatgpt_middleware.go). Wired from `/connect` through `providersetup` and `config`. Tests: [`test/provider_auth_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/provider_auth_test.go), [`test/codex_chat_request_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/codex_chat_request_test.go).
+Providers with ChatGPT subscription OAuth store tokens in `config.toml` today. Flow: browser PKCE via [`oauth.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/auth/openai/codex/oauth.go) → refresh via [`Refresh`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/auth/openai/codex/oauth.go) → request shaping in [`chatgpt_middleware.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/auth/openai/codex/chatgpt_middleware.go). Wired from `/connect` through `providersetup` and `config`. Tests: [`test/provider_auth_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/provider_auth_test.go), [`test/codex_chat_request_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/codex_chat_request_test.go).
 
 ## Cursor sidecar (Go side)
 
-Full architecture: [Cursor integration](architecture--cursor-integration). Install paths and process manager: [`internal/integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/integrations/cursor). Runtime: [`cursor_sidecar.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/runtime/cursor_sidecar.go). User TOML: [Configuration — Cursor integration](user-guide--configuration#cursor-integration-tool-execution).
+Full architecture: [Cursor integration](architecture--cursor-integration). Install paths and process manager: [`internal/integrations/cursor/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/integrations/cursor). Runtime: [`cursor_sidecar.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/runtime/cursor_sidecar.go). User TOML: [Configuration — Cursor integration](user-guide--configuration#cursor-integration-tool-execution).
 
 ## Extension points
 
@@ -78,11 +78,11 @@ Full architecture: [Cursor integration](architecture--cursor-integration). Insta
 
 ## Related code
 
-- [`internal/search/engine.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/search/engine.go)
-- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/tooloutput/service.go)
-- [`internal/instructions/loader.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/instructions/loader.go)
-- [`internal/auth/openai/codex/oauth.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/auth/openai/codex/oauth.go)
-- [`internal/updater/check.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/updater/check.go)
+- [`internal/search/engine.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/search/engine.go)
+- [`internal/tooloutput/service.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/tooloutput/service.go)
+- [`internal/instructions/loader.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/instructions/loader.go)
+- [`internal/auth/openai/codex/oauth.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/auth/openai/codex/oauth.go)
+- [`internal/updater/check.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/updater/check.go)
 
 ## See also
 

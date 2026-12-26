@@ -8,13 +8,13 @@ An agent can leave an `orchestrate` script or a shell process running while it d
 
 | Path | Role |
 |------|------|
-| [`internal/agent/runs/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/runs) | Registry, logs, saved records, delivery inbox |
-| [`internal/agent/tools/script_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/tools/script_run.go) | Runs of `orchestrate`, promotion to the background |
-| [`internal/agent/tools/shell_background.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/tools/shell_background.go) | Runs of `sdk.StartShell` |
-| [`internal/agent/tools/active_runs.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/tools/active_runs.go) | The native tools `activeRuns` and `runLogs` |
-| [`internal/portrelay/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/portrelay) | Ports of a sandboxed process on `localhost` |
-| [`internal/agent/runtime/completions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/runtime/completions.go) | Delivery of results to the agent |
-| [`internal/agent/runtime/posted_messages.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/runtime/posted_messages.go) | Messages of the user during a run, with its progress |
+| [`internal/agent/runs/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/runs) | Registry, logs, saved records, delivery inbox |
+| [`internal/agent/tools/script_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/tools/script_run.go) | Runs of `orchestrate`, promotion to the background |
+| [`internal/agent/tools/shell_background.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/tools/shell_background.go) | Runs of `sdk.StartShell` |
+| [`internal/agent/tools/active_runs.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/tools/active_runs.go) | The native tools `activeRuns` and `runLogs` |
+| [`internal/portrelay/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/portrelay) | Ports of a sandboxed process on `localhost` |
+| [`internal/agent/runtime/completions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/runtime/completions.go) | Delivery of results to the agent |
+| [`internal/agent/runtime/posted_messages.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/runtime/posted_messages.go) | Messages of the user during a run, with its progress |
 
 ## Scripts
 
@@ -76,10 +76,10 @@ Files that a process changes while a turn is running appear among the changes of
 
 ## Related tests
 
-- [`test/background_scripts_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/background_scripts_test.go)
-- [`test/background_shells_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/background_shells_test.go)
-- [`test/posted_messages_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/posted_messages_test.go)
-- [`test/server_posted_messages_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/server_posted_messages_test.go)
+- [`test/background_scripts_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/background_scripts_test.go)
+- [`test/background_shells_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/background_shells_test.go)
+- [`test/posted_messages_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/posted_messages_test.go)
+- [`test/server_posted_messages_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/server_posted_messages_test.go)
 
 ## See also
 
