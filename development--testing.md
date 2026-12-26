@@ -6,11 +6,11 @@ How Solomon tests are organized, which style to use, and shared helpers. Command
 
 | Rule | Detail |
 |------|--------|
-| Location | All Go tests in top-level [`test/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test), package name `test` |
+| Location | All Go tests in top-level [`test/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/4fae4b380f6a06f366b861aec103aa8753964cfe/test), package name `test` |
 | Colocation | Do **not** add `*_test.go` next to `internal/` sources |
-| Enforcement | [`test/test_layout_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/test_layout_test.go) checks Go's `go list -test ./...` metadata and fails when Go detects tests outside `test/` |
-| Init | [`test/init_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/init_test.go) — `TestMain` sets logging for the suite |
-| CI | `go vet ./...`, documentation/package checks, and tests on Linux, Windows and macOS; Linux uses the race detector ([`release.yml`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/.github/workflows/release.yml), see [CI parts](#ci-parts)) |
+| Enforcement | [`test/test_layout_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/test_layout_test.go) checks Go's `go list -test ./...` metadata and fails when Go detects tests outside `test/` |
+| Init | [`test/init_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/init_test.go) — `TestMain` sets logging for the suite |
+| CI | `go vet ./...`, documentation/package checks, and tests on Linux, Windows and macOS; Linux uses the race detector ([`release.yml`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/.github/workflows/release.yml), see [CI parts](#ci-parts)) |
 
 Run everything:
 
@@ -30,7 +30,7 @@ go test ./test -run TestRepl -count=1
 
 ### CI parts
 
-On each platform one `checks` job ([`checks`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/.github/actions/checks/action.yml)) runs beside the test jobs ([`tests`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/.github/actions/tests/action.yml)). A test job runs one part of the suite with [`scripts/test_shards`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/scripts/test_shards/main.go):
+On each platform one `checks` job ([`checks`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/.github/actions/checks/action.yml)) runs beside the test jobs ([`tests`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/.github/actions/tests/action.yml)). A test job runs one part of the suite with [`scripts/test_shards`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/scripts/test_shards/main.go):
 
 - It builds each test package once and divides `test/` into groups of whole files. `-part 2/3` takes every third group, so the parts never overlap and together hold every test that the binary lists. A listed test that did not run is an error.
 - `-workers` processes take the groups from one queue. Most tests wait more than they compute, so a runner takes as many as it has cores. A test must therefore not depend on the state of the computer: use temporary folders and free ports, and wait for a condition instead of a fixed time.
@@ -44,10 +44,10 @@ With `-race`, two packages of the WASM compiler (`wazero`) are built without the
 | Level | Use when | Typical setup |
 |-------|----------|---------------|
 | **Pure unit** | Parsers, labels, glob, legacy XML, atmention scoring | Call `internal/` directly; no disk/network |
-| **Component** | Slash handlers, editor keys, completion | [`testDeps`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/helpers_test.go), [`*ForTest`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/agent/runtime/repl/editor/editorhistory.go) |
-| **HTTP stub** | LLM resilience, Anthropic/OpenAI streams, Codex request shape | [`httptest.Server`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/api_resilience_anthropic_test.go), mock OpenAI client |
-| **Filesystem** | `editFile`, skills registry, chatstore paths | [`t.TempDir()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/edit_file_test.go), temp project root |
-| **Minimal runtime** | Turn resolution, legacy force, tool routing | `&agentruntime.Runtime{...}` with fields set — no full REPL ([`legacy_runtime_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/legacy_runtime_test.go)) |
+| **Component** | Slash handlers, editor keys, completion | [`testDeps`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/helpers_test.go), [`*ForTest`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/runtime/repl/editor/editorhistory.go) |
+| **HTTP stub** | LLM resilience, Anthropic/OpenAI streams, Codex request shape | [`httptest.Server`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/api_resilience_anthropic_test.go), mock OpenAI client |
+| **Filesystem** | `editFile`, skills registry, chatstore paths | [`t.TempDir()`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/edit_file_test.go), temp project root |
+| **Minimal runtime** | Turn resolution, legacy force, tool routing | `&agentruntime.Runtime{...}` with fields set — no full REPL ([`legacy_runtime_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/legacy_runtime_test.go)) |
 
 There is **no** project-wide mock framework. Prefer real temp dirs and small structs over heavy interfaces.
 
@@ -58,7 +58,7 @@ There is **no** project-wide mock framework. Prefer real temp dirs and small str
 - File tools (`readFile`, `editFile`, `find`) — real files under `t.TempDir()`
 - Slash dispatch — real handler funcs via `testDeps`, capture `bytes.Buffer` on `Out`
 - REPL editor — `NewMultilineEditorForTest` with real completion env where needed
-- Checkpoint staging — temp session dirs ([`checkpoint_staging_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/checkpoint_staging_test.go))
+- Checkpoint staging — temp session dirs ([`checkpoint_staging_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/checkpoint_staging_test.go))
 - Config load/save — temp `~/.solomon` home when tests override paths
 
 ### Prefer stub / fake
@@ -66,7 +66,7 @@ There is **no** project-wide mock framework. Prefer real temp dirs and small str
 - **LLM HTTP** — `httptest` servers; never call live provider APIs in CI
 - **Provider client in slash tests** — dummy base URL in `testDeps` (`http://127.0.0.1:9`)
 - **`SaveCfg` / MCP connect** — no-op callbacks in `testDeps` unless the test targets persistence
-- **Cursor sidecar process** — test Go install paths and stream bridge without starting Node when possible ([`cursor_paths_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/cursor_paths_test.go))
+- **Cursor sidecar process** — test Go install paths and stream bridge without starting Node when possible ([`cursor_paths_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/cursor_paths_test.go))
 
 ### Avoid
 
@@ -78,11 +78,11 @@ There is **no** project-wide mock framework. Prefer real temp dirs and small str
 
 | Helper | File | Purpose |
 |--------|------|---------|
-| `testDeps(sess)` | [`helpers_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/helpers_test.go) | Minimal [`commands.Deps`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/agent/commands/deps.go) for slash tests |
-| `NewMultilineEditorForTest` | [`editor/editorhistory.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/agent/runtime/repl/editor/editorhistory.go) | Editor buffer, keys, completion without a terminal |
+| `testDeps(sess)` | [`helpers_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/helpers_test.go) | Minimal [`commands.Deps`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/commands/deps.go) for slash tests |
+| `NewMultilineEditorForTest` | [`editor/editorhistory.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/runtime/repl/editor/editorhistory.go) | Editor buffer, keys, completion without a terminal |
 | `NewInputHistoryForTest` | same | Input/shell history |
-| `ReplCompleteResetGoCacheForTest` | [`replcomplete/go.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/agent/runtime/replcomplete/go.go) | Reset `go` subcommand cache between tests |
-| `testToolOutputService` | [`tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/tooloutput_test.go) | Tool spill limits |
+| `ReplCompleteResetGoCacheForTest` | [`replcomplete/go.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/runtime/replcomplete/go.go) | Reset `go` subcommand cache between tests |
+| `testToolOutputService` | [`tooloutput_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/tooloutput_test.go) | Tool spill limits |
 
 When REPL behavior needs new assertions, add **`ForTest` exports** in `editor/editorhistory.go` rather than exporting production APIs.
 
@@ -92,7 +92,7 @@ When REPL behavior needs new assertions, add **`ForTest` exports** in `editor/ed
 - **Regression:** bug fix should include a test that fails without the fix
 - **Table-driven:** use when the file already does; not mandatory everywhere
 - **Parallel:** rare; default sequential is fine
-- **Cursor bundle:** `make test` / CI run `cursor_bundler` before tests ([`Makefile`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/Makefile))
+- **Cursor bundle:** `make test` / CI run `cursor_bundler` before tests ([`Makefile`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/Makefile))
 
 ## Mobile browser checks
 
@@ -145,14 +145,14 @@ and Android browsers on physical phones.
 
 When testing turn/cancel behavior:
 
-- User stop uses `context.WithCancelCause` and `errUserStopGeneration` ([`turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/agent/runtime/turns.go)) — assert on `errors.Is(context.Cause(ctx), ...)` if you add cancel tests
-- Stream integrity rejection must **not** persist partial assistant content ([`stream_integrity_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/stream_integrity_test.go))
+- User stop uses `context.WithCancelCause` and `errUserStopGeneration` ([`turns.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/internal/agent/runtime/turns.go)) — assert on `errors.Is(context.Cause(ctx), ...)` if you add cancel tests
+- Stream integrity rejection must **not** persist partial assistant content ([`stream_integrity_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/4fae4b380f6a06f366b861aec103aa8753964cfe/test/stream_integrity_test.go))
 - Session mutation should go through runtime helpers / `mutateSession`, not raw races on `Session` in production code
 - Research status may be polled while its background engine is running; `JobRecord` values must be updated and returned as independent snapshots. Keep the regression covered by `TestDeepResearchRuntimeUsesInternalWebAdapters` and run it under `-race`.
 
 ## Node sidecar tests
 
-TypeScript unit tests live under [`integrations/cursor/test/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/integrations/cursor/test). Run:
+TypeScript unit tests live under [`integrations/cursor/test/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/4fae4b380f6a06f366b861aec103aa8753964cfe/integrations/cursor/test). Run:
 
 ```bash
 make cursor-proxy-test
