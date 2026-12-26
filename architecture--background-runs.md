@@ -8,12 +8,13 @@ An agent can leave an `orchestrate` script or a shell process running while it d
 
 | Path | Role |
 |------|------|
-| [`internal/agent/runs/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/234a0e88390700f06fa737e821bb6e0cc68586bb/internal/agent/runs) | Registry, logs, saved records, delivery inbox |
-| [`internal/agent/tools/script_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/234a0e88390700f06fa737e821bb6e0cc68586bb/internal/agent/tools/script_run.go) | Runs of `orchestrate`, promotion to the background |
-| [`internal/agent/tools/shell_background.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/234a0e88390700f06fa737e821bb6e0cc68586bb/internal/agent/tools/shell_background.go) | Runs of `sdk.StartShell` |
-| [`internal/agent/tools/active_runs.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/234a0e88390700f06fa737e821bb6e0cc68586bb/internal/agent/tools/active_runs.go) | The native tools `activeRuns` and `runLogs` |
-| [`internal/portrelay/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/234a0e88390700f06fa737e821bb6e0cc68586bb/internal/portrelay) | Ports of a sandboxed process on `localhost` |
-| [`internal/agent/runtime/completions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/234a0e88390700f06fa737e821bb6e0cc68586bb/internal/agent/runtime/completions.go) | Delivery of results to the agent |
+| [`internal/agent/runs/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/agent/runs) | Registry, logs, saved records, delivery inbox |
+| [`internal/agent/tools/script_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/agent/tools/script_run.go) | Runs of `orchestrate`, promotion to the background |
+| [`internal/agent/tools/shell_background.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/agent/tools/shell_background.go) | Runs of `sdk.StartShell` |
+| [`internal/agent/tools/active_runs.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/agent/tools/active_runs.go) | The native tools `activeRuns` and `runLogs` |
+| [`internal/portrelay/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/portrelay) | Ports of a sandboxed process on `localhost` |
+| [`internal/agent/runtime/completions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/agent/runtime/completions.go) | Delivery of results to the agent |
+| [`internal/agent/runtime/posted_messages.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/internal/agent/runtime/posted_messages.go) | Messages of the user during a run, with its progress |
 
 ## Scripts
 
@@ -24,6 +25,16 @@ A script started without `run_in_background` moves to the background by itself a
 A chat has at most four scripts and four shell processes in the background. A script that should move while four are already there keeps blocking its tool call until a place is free.
 
 Scripts end with their turn: stopping the chat, an error or the tool limit stops them too, and so do `/goto` and `/rewind`. A subagent waits for its own scripts.
+
+### In the GUI
+
+A script has one card. The card shows the tag `ASYNC` before `CODE` and stays in the running state until the script ends; its result then replaces the output so far. `activeRuns` and `runLogs` have no card.
+
+### Messages while a script runs
+
+A text message written while a background script runs reaches the open turn at its next step: the GUI sends it to `POST …/chats/{id}/posted-messages`, and `DELETE …/posted-messages/{requestId}` takes it back until it is delivered. Before the message the model receives a hidden `[run-progress]` block with the running scripts, the time they have taken, their calls and the end of their output, so it can answer without calling a tool. Waiting in `activeRuns` ends early for such a message.
+
+Messages with attachments, slash commands, `!` commands and messages with other permissions than those of the turn stay in the queue until the turn ends.
 
 ### File locks
 
@@ -65,8 +76,10 @@ Files that a process changes while a turn is running appear among the changes of
 
 ## Related tests
 
-- [`test/background_scripts_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/234a0e88390700f06fa737e821bb6e0cc68586bb/test/background_scripts_test.go)
-- [`test/background_shells_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/234a0e88390700f06fa737e821bb6e0cc68586bb/test/background_shells_test.go)
+- [`test/background_scripts_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/background_scripts_test.go)
+- [`test/background_shells_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/background_shells_test.go)
+- [`test/posted_messages_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/posted_messages_test.go)
+- [`test/server_posted_messages_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/aee3e7d709dedb3c38be3b5d8eed3dc784bd2481/test/server_posted_messages_test.go)
 
 ## See also
 
