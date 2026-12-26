@@ -8,19 +8,23 @@ An agent can leave an `orchestrate` script or a shell process running while it d
 
 | Path | Role |
 |------|------|
-| [`internal/agent/runs/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/runs) | Registry, logs, saved records, delivery inbox |
-| [`internal/agent/tools/script_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/tools/script_run.go) | Runs of `orchestrate`, promotion to the background |
-| [`internal/agent/tools/shell_background.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/tools/shell_background.go) | Runs of `sdk.StartShell` |
-| [`internal/agent/tools/active_runs.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/tools/active_runs.go) | The native tools `activeRuns` and `runLogs` |
-| [`internal/portrelay/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/portrelay) | Ports of a sandboxed process on `localhost` |
-| [`internal/agent/runtime/completions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/runtime/completions.go) | Delivery of results to the agent |
-| [`internal/agent/runtime/posted_messages.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/runtime/posted_messages.go) | Messages of the user during a run, with its progress |
+| [`internal/agent/runs/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/301805723c7704f08abfb33892f921c78f238497/internal/agent/runs) | Registry, logs, saved records, delivery inbox |
+| [`internal/agent/tools/script_run.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/tools/script_run.go) | Runs of `orchestrate`, promotion to the background |
+| [`internal/agent/tools/shell_background.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/tools/shell_background.go) | Runs of `sdk.StartShell` |
+| [`internal/agent/tools/active_runs.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/tools/active_runs.go) | The native tools `activeRuns` and `runLogs` |
+| [`internal/portrelay/`](https://github.com/SAPPHIR3-ROS3/Solomon/tree/301805723c7704f08abfb33892f921c78f238497/internal/portrelay) | Ports of a sandboxed process on `localhost` |
+| [`internal/agent/runtime/completions.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/runtime/completions.go) | Delivery of results to the agent |
+| [`internal/agent/runtime/posted_messages.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/runtime/posted_messages.go) | Messages of the user during a run, with its progress |
 
 ## Scripts
 
 `orchestrate` accepts `run_in_background` and `timeout_minutes` (default 30, at most 120). The script is compiled first, so a script that does not compile fails at once. The tool then returns a `runId`, and the turn stays open until the script ends: the result reaches the model as a hidden message, and the GUI shows it in the original tool call.
 
 A script started without `run_in_background` moves to the background by itself after one minute, not counting the time spent waiting for approvals. The model receives the `runId`, the output so far and the calls in progress. If the script does not stop 30 seconds after its limit, its worker is closed.
+
+A script that asks for a permission is paused until the user answers, in the background as well as before it moves there, however long the user is away from the chat. Its time limit, the minute before it moves and the elapsed time shown to the agent do not advance. `activeRuns` reports `awaitingApproval`, and its `wait` does not count this time either when every run it watches is paused. With `sdk.Parallel`, the branches that need no permission continue.
+
+A script has 1 GB of memory. The sandbox runs the Go collector with `gcstoptheworld=1`: WebAssembly has one thread and no preemption, so a concurrent collection would not finish in a busy script and its garbage would fill the memory.
 
 A chat has at most four scripts and four shell processes in the background. A script that should move while four are already there keeps blocking its tool call until a place is free.
 
@@ -76,10 +80,12 @@ Files that a process changes while a turn is running appear among the changes of
 
 ## Related tests
 
-- [`test/background_scripts_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/background_scripts_test.go)
-- [`test/background_shells_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/background_shells_test.go)
-- [`test/posted_messages_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/posted_messages_test.go)
-- [`test/server_posted_messages_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/test/server_posted_messages_test.go)
+- [`test/background_scripts_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/test/background_scripts_test.go)
+- [`test/background_approval_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/test/background_approval_test.go)
+- [`test/sandbox_memory_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/test/sandbox_memory_test.go)
+- [`test/background_shells_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/test/background_shells_test.go)
+- [`test/posted_messages_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/test/posted_messages_test.go)
+- [`test/server_posted_messages_test.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/test/server_posted_messages_test.go)
 
 ## See also
 

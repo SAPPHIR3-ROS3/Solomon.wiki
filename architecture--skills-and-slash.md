@@ -10,7 +10,7 @@ Slash commands for session control, mode, config, and skills; skill registry at 
 |------|------|
 | Slash dispatch | `internal/agent/slash/dispatch.go` |
 | Command registry | `internal/agent/commands/builtin_slash.go`, `help.go` |
-| Command impls | `internal/agent/commands/*.go` (including [`export.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/commands/export.go) for `/export`) |
+| Command impls | `internal/agent/commands/*.go` (including [`export.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/commands/export.go) for `/export`) |
 | Skills registry | `internal/skills/registry.go`, `add.go`, `remove.go`, `locate.go` |
 | Skill tools | `internal/agent/tools/load_skill.go`, `search_skill.go` |
 | CLI add/remove | `commands/add.go`, `commands/remove.go` |
@@ -23,17 +23,17 @@ Slash commands for session control, mode, config, and skills; skill registry at 
 | `splitSlashArgs` | Quote-aware slash argument split (`slash/dispatch.go`) |
 | `commands.Deps` | Context, IO, `ProjHex`, `ProjRoot`, runtime callbacks |
 
-Slash handlers live in `commands` package; the runtime bridge constructs `Deps` from `Runtime` state ([`slash_deps.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/runtime/slash_deps.go)).
+Slash handlers live in `commands` package; the runtime bridge constructs `Deps` from `Runtime` state ([`slash_deps.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/runtime/slash_deps.go)).
 
 ## Registry
 
-`/help` prints the authoritative sorted list from [`commands.Registry`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/commands/help.go).
+`/help` prints the authoritative sorted list from [`commands.Registry`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/commands/help.go).
 
 Common commands: `/agent`, `/chat`, `/resume`, `/new`, `/temp`, `/export`, `/summarize`, `/connect`, `/models`, `/legacytools`, `/btw`, `/cursortools` (Cursor API configured only), `/skills`, forced `/skill:<name> [request]`, and MCP-related slashes in `mcp_slash.go`.
 
-`/export` writes a markdown transcript via [`export.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/commands/export.go) and [`export_transcript.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/commands/export_transcript.go). Default output root is `~/.solomon/exported/`; override with `[export].path` in `config.toml`. User guide: [Usage and commands — `/export`](user-guide--usage-and-commands#export-chat-transcript).
+`/export` writes a markdown transcript via [`export.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/commands/export.go) and [`export_transcript.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/commands/export_transcript.go). Default output root is `~/.solomon/exported/`; override with `[export].path` in `config.toml`. User guide: [Usage and commands — `/export`](user-guide--usage-and-commands#export-chat-transcript).
 
-`/legacytools` persists `[tools].legacy` and `[tools].legacy_force` to `config.toml` (global). `/cursortools` forces `[tools].cursor_internal_tools = false` (deprecated) and restarts the Cursor sidecar; visibility is gated by `config.CursorAPIConfigured`. Both are implemented in [`thinking.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/commands/thinking.go). User guide: [Usage and commands — `/legacytools`](user-guide--usage-and-commands#legacytools), [`/cursortools`](user-guide--usage-and-commands#cursortools).
+`/legacytools` persists `[tools].legacy` and `[tools].legacy_force` to `config.toml` (global). `/cursortools` forces `[tools].cursor_internal_tools = false` (deprecated) and restarts the Cursor sidecar; visibility is gated by `config.CursorAPIConfigured`. Both are implemented in [`thinking.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/commands/thinking.go). User guide: [Usage and commands — `/legacytools`](user-guide--usage-and-commands#legacytools), [`/cursortools`](user-guide--usage-and-commands#cursortools).
 
 `/btw` is a builtin reserved slash name, but unlike normal slash commands it is meant for the active generation window. The idle handler only prints usage; the runtime listener intercepts `/` during streaming and queues a transient no-tools side question. User guide: [Usage and commands — `/btw` side questions](user-guide--usage-and-commands#btw-side-questions).
 
@@ -101,8 +101,8 @@ flowchart LR
 
 ## Related code
 
-- [`internal/agent/slash/dispatch.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/agent/slash/dispatch.go)
-- [`internal/skills/registry.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/eeb64943f1e4161b416f002c392bf422a4027fd4/internal/skills/registry.go)
+- [`internal/agent/slash/dispatch.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/agent/slash/dispatch.go)
+- [`internal/skills/registry.go`](https://github.com/SAPPHIR3-ROS3/Solomon/blob/301805723c7704f08abfb33892f921c78f238497/internal/skills/registry.go)
 
 ## See also
 
